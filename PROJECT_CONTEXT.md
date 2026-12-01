@@ -128,6 +128,20 @@
 
 ---
 
+### Mərhələ 9 — Mobil və Planşet Uyğunluğu (Responsive Layout) (01.12.2026)
+
+**Görülən işlər:**
+- `src/components/shared/Sidebar.tsx` — Masaüstü (`lg+`) ekranlarda sol sabit menyu saxlanıldı; telefon və planşetlərdə (`< lg`) sol menyu gizlədildi və əvəzinə:
+  - Aşağıda sabit naviqasiya paneli (`fixed bottom-0`) əlavə edildi (şagirdlərdə bütün 6 bölmə, adminlərdə planşetdə bütün 9 bölmə, telefonlarda isə 4 əsas bölmə + "Digər" açılan alt menyu vərəqi)
+  - Sağ yuxarı küncdə hesab menyusu (istifadəçi avatarı, adı, login/e-poçt, Profilim/Parametrlər keçidi və Çıxış düyməsi) əlavə edildi
+- `src/components/shared/PageWrapper.tsx` — `ml-60` yalnız masaüstünə (`lg:ml-60`) tətbiq edildi; mobil və planşetlərdə aşağı naviqasiya panelinin məzmunu örtməməsi üçün `pb-24 lg:pb-6` və uyğunlaşdırılmış boşluqlar (`px-4 py-4 sm:px-6 sm:py-6`) əlavə edildi
+- `src/components/shared/Header.tsx` — Mobil/planşet top bar ilə toqquşmaması üçün `lg:sticky lg:top-0` edildi, başlıq və düymələr kiçik ekranlarda alt-alta/səliqəli yığılacaq şəkildə yeniləndi
+- `src/components/ui/Modal.tsx` — Kiçik ekranlarda uzun formaların kəsilməməsi üçün `max-h-[90vh]` və daxili `overflow-y-auto` əlavə edildi
+- `src/app/globals.css` — `.auth-card` kiçik ekranlar üçün `p-6 sm:p-8` olaraq yeniləndi
+- `npx tsc --noEmit` — Xətasız keçdi
+
+---
+
 ## 🎉 Bütün Mərhələlər Tamamlandı
 
 ---

@@ -21,15 +21,15 @@ export function Header({
   return (
     <header
       className={cn(
-        'sticky top-0 z-20 bg-background/95 backdrop-blur-sm border-b border-border',
+        'relative z-10 lg:sticky lg:top-0 lg:z-20 bg-background/95 backdrop-blur-sm border-b border-border',
         className
       )}
       {...props}
     >
-      <div className="px-6 py-4">
+      <div className="px-4 py-3 sm:px-6 sm:py-4">
         {/* Breadcrumbs */}
         {breadcrumbs && breadcrumbs.length > 0 && (
-          <nav className="flex items-center gap-1 text-xs text-text-secondary mb-2">
+          <nav className="flex flex-wrap items-center gap-1 text-xs text-text-secondary mb-2">
             {breadcrumbs.map((crumb, i) => (
               <span key={i} className="flex items-center gap-1">
                 {i > 0 && (
@@ -53,15 +53,15 @@ export function Header({
           </nav>
         )}
 
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <div className="min-w-0">
-            <h1 className="text-xl font-bold text-text-primary truncate">{title}</h1>
+            <h1 className="text-lg sm:text-xl font-bold text-text-primary truncate">{title}</h1>
             {subtitle && (
-              <p className="text-sm text-text-secondary mt-0.5 truncate">{subtitle}</p>
+              <p className="text-xs sm:text-sm text-text-secondary mt-0.5 line-clamp-2 sm:truncate">{subtitle}</p>
             )}
           </div>
           {actions && (
-            <div className="flex items-center gap-2 flex-shrink-0">{actions}</div>
+            <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap sm:flex-shrink-0">{actions}</div>
           )}
         </div>
       </div>

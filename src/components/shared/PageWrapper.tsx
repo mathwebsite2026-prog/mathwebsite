@@ -26,7 +26,7 @@ export function PageWrapper({
   if (withSidebar) {
     return (
       <div
-        className={cn('ml-60 min-h-screen flex flex-col', className)}
+        className={cn('lg:ml-60 min-h-screen flex flex-col', className)}
         {...props}
       >
         {children}
@@ -55,7 +55,7 @@ export function PageContent({
     <main
       className={cn(
         'flex-1',
-        padding && 'px-6 py-6',
+        padding && 'px-4 py-4 pb-24 sm:px-6 sm:py-6 sm:pb-24 lg:pb-6',
         className
       )}
       {...props}

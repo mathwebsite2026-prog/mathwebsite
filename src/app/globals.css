@@ -73,7 +73,7 @@
 
   /* Auth card */
   .auth-card {
-    @apply bg-white rounded-lg shadow-sm border border-border p-8;
+    @apply bg-white rounded-lg shadow-sm border border-border p-6 sm:p-8;
   }
 
   /* Section divider */

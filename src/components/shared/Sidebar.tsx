@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { cn } from '@/lib/utils'
@@ -7,6 +8,7 @@ import { createClient } from '@/lib/supabase/client'
 
 interface NavItem {
   label: string
+  shortLabel?: string
   href: string
   icon: React.ReactNode
 }
@@ -20,6 +22,7 @@ interface SidebarProps {
 const adminNavItems: NavItem[] = [
   {
     label: 'İdarə paneli',
+    shortLabel: 'Panel',
     href: '/admin/dashboard',
     icon: (
       <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
@@ -29,6 +32,7 @@ const adminNavItems: NavItem[] = [
   },
   {
     label: 'Şagirdlər',
+    shortLabel: 'Şagirdlər',
     href: '/admin/students',
     icon: (
       <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
@@ -38,6 +42,7 @@ const adminNavItems: NavItem[] = [
   },
   {
     label: 'Siniflər',
+    shortLabel: 'Siniflər',
     href: '/admin/classes',
     icon: (
       <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
@@ -47,6 +52,7 @@ const adminNavItems: NavItem[] = [
   },
   {
     label: 'Mövzular',
+    shortLabel: 'Mövzular',
     href: '/admin/subjects',
     icon: (
       <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
@@ -56,6 +62,7 @@ const adminNavItems: NavItem[] = [
   },
   {
     label: 'Videolar',
+    shortLabel: 'Videolar',
     href: '/admin/videos',
     icon: (
       <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
@@ -65,6 +72,7 @@ const adminNavItems: NavItem[] = [
   },
   {
     label: 'Materiallar',
+    shortLabel: 'Material',
     href: '/admin/materials',
     icon: (
       <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
@@ -74,6 +82,7 @@ const adminNavItems: NavItem[] = [
   },
   {
     label: 'Testlər',
+    shortLabel: 'Testlər',
     href: '/admin/tests',
     icon: (
       <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
@@ -83,6 +92,7 @@ const adminNavItems: NavItem[] = [
   },
   {
     label: 'Nəticələr',
+    shortLabel: 'Nəticələr',
     href: '/admin/results',
     icon: (
       <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
@@ -92,6 +102,7 @@ const adminNavItems: NavItem[] = [
   },
   {
     label: 'Parametrlər',
+    shortLabel: 'Parametr',
     href: '/admin/settings',
     icon: (
       <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
@@ -105,6 +116,7 @@ const adminNavItems: NavItem[] = [
 const studentNavItems: NavItem[] = [
   {
     label: 'İdarə paneli',
+    shortLabel: 'Panel',
     href: '/student/dashboard',
     icon: (
       <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
@@ -114,6 +126,7 @@ const studentNavItems: NavItem[] = [
   },
   {
     label: 'Videolar',
+    shortLabel: 'Videolar',
     href: '/student/videos',
     icon: (
       <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
@@ -123,6 +136,7 @@ const studentNavItems: NavItem[] = [
   },
   {
     label: 'Materiallar',
+    shortLabel: 'Material',
     href: '/student/materials',
     icon: (
       <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
@@ -132,6 +146,7 @@ const studentNavItems: NavItem[] = [
   },
   {
     label: 'Testlər',
+    shortLabel: 'Testlər',
     href: '/student/tests',
     icon: (
       <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
@@ -141,6 +156,7 @@ const studentNavItems: NavItem[] = [
   },
   {
     label: 'Nəticələrim',
+    shortLabel: 'Nəticə',
     href: '/student/results',
     icon: (
       <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
@@ -150,6 +166,7 @@ const studentNavItems: NavItem[] = [
   },
   {
     label: 'Profilim',
+    shortLabel: 'Profil',
     href: '/student/profile',
     icon: (
       <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
@@ -159,106 +176,104 @@ const studentNavItems: NavItem[] = [
   },
 ]
 
-export function Sidebar({ role, userName, userEmail }: SidebarProps) {
-  const pathname = usePathname()
-  const navItems = role === 'admin' ? adminNavItems : studentNavItems
+const ADMIN_MOBILE_PRIMARY_HREFS = new Set([
+  '/admin/dashboard',
+  '/admin/students',
+  '/admin/videos',
+  '/admin/tests',
+])
 
+function isNavItemActive(pathname: string, href: string) {
   return (
-    <aside className="fixed left-0 top-0 h-screen w-60 bg-white border-r border-border flex flex-col z-30 shadow-sm">
-      {/* Logo */}
-      <div className="flex items-center gap-2.5 px-5 py-4 border-b border-border">
-        <div className="flex items-center justify-center w-8 h-8 bg-primary rounded-lg flex-shrink-0">
-          <svg
-            className="w-5 h-5 text-white"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={2}
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M4.26 10.147a60.438 60.438 0 0 0-.491 6.347A48.627 48.627 0 0 1 12 20.904a48.627 48.627 0 0 1 8.232-4.41 60.46 60.46 0 0 0-.491-6.347m-15.482 0a50.57 50.57 0 0 0-2.658-.813A59.906 59.906 0 0 1 12 3.493a59.903 59.903 0 0 1 10.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0 1 12 13.489a50.702 50.702 0 0 1 7.74-3.342M6.75 15a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm0 0v-3.675A55.378 55.378 0 0 1 12 8.443m-7.007 11.55A5.981 5.981 0 0 0 6.75 15.75v-1.5"
-            />
-          </svg>
-        </div>
-        <div className="min-w-0">
-          <span className="font-bold text-text-primary text-sm leading-tight block">
-            MathEdu
-          </span>
-          <span className="text-xs text-text-secondary">
-            {role === 'admin' ? 'Admin paneli' : 'Şagird paneli'}
-          </span>
-        </div>
-      </div>
-
-      {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto custom-scrollbar px-3 py-3 space-y-0.5">
-        {navItems.map((item) => {
-          const isActive =
-            pathname === item.href ||
-            (item.href !== '/admin/dashboard' &&
-              item.href !== '/student/dashboard' &&
-              pathname.startsWith(item.href))
-
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={cn(
-                'flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-base group',
-                isActive
-                  ? 'bg-primary-light text-primary'
-                  : 'text-text-secondary hover:bg-gray-50 hover:text-text-primary'
-              )}
-            >
-              <span
-                className={cn(
-                  'flex-shrink-0 transition-colors',
-                  isActive
-                    ? 'text-primary'
-                    : 'text-text-secondary group-hover:text-text-primary'
-                )}
-              >
-                {item.icon}
-              </span>
-              {item.label}
-            </Link>
-          )
-        })}
-      </nav>
-
-      {/* User info & Logout */}
-      <div className="border-t border-border p-3 space-y-1">
-        {(userName || userEmail) && (
-          <div className="flex items-center gap-2.5 px-2 py-2">
-            <div className="w-8 h-8 rounded-full bg-primary-light flex items-center justify-center flex-shrink-0">
-              <span className="text-primary font-semibold text-xs">
-                {userName?.charAt(0)?.toUpperCase() || 'U'}
-              </span>
-            </div>
-            <div className="min-w-0 flex-1">
-              {userName && (
-                <p className="text-sm font-medium text-text-primary truncate leading-tight">
-                  {userName}
-                </p>
-              )}
-              {userEmail && (
-                <p className="text-xs text-text-secondary truncate">
-                  {userEmail}
-                </p>
-              )}
-            </div>
-          </div>
-        )}
-        <LogoutButton />
-      </div>
-    </aside>
+    pathname === href ||
+    (href !== '/admin/dashboard' &&
+      href !== '/student/dashboard' &&
+      pathname.startsWith(href))
   )
 }
 
-function LogoutButton() {
+function BrandLogo({ role }: { role: 'admin' | 'student' }) {
+  return (
+    <div className="flex items-center gap-2.5 min-w-0">
+      <div className="flex items-center justify-center w-8 h-8 bg-primary rounded-lg flex-shrink-0">
+        <svg
+          className="w-5 h-5 text-white"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          strokeWidth={2}
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M4.26 10.147a60.438 60.438 0 0 0-.491 6.347A48.627 48.627 0 0 1 12 20.904a48.627 48.627 0 0 1 8.232-4.41 60.46 60.46 0 0 0-.491-6.347m-15.482 0a50.57 50.57 0 0 0-2.658-.813A59.906 59.906 0 0 1 12 3.493a59.903 59.903 0 0 1 10.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0 1 12 13.489a50.702 50.702 0 0 1 7.74-3.342M6.75 15a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm0 0v-3.675A55.378 55.378 0 0 1 12 8.443m-7.007 11.55A5.981 5.981 0 0 0 6.75 15.75v-1.5"
+          />
+        </svg>
+      </div>
+      <div className="min-w-0">
+        <span className="font-bold text-text-primary text-sm leading-tight block">
+          MathEdu
+        </span>
+        <span className="text-xs text-text-secondary block truncate">
+          {role === 'admin' ? 'Admin paneli' : 'Şagird paneli'}
+        </span>
+      </div>
+    </div>
+  )
+}
+
+export function Sidebar({ role, userName, userEmail }: SidebarProps) {
+  const pathname = usePathname()
   const router = useRouter()
+  const [accountOpen, setAccountOpen] = useState(false)
+  const [moreOpen, setMoreOpen] = useState(false)
+  const accountRef = useRef<HTMLDivElement>(null)
+
+  const navItems = role === 'admin' ? adminNavItems : studentNavItems
+  const mobilePrimaryItems =
+    role === 'admin'
+      ? navItems.filter((item) => ADMIN_MOBILE_PRIMARY_HREFS.has(item.href))
+      : navItems
+  const mobileMoreItems =
+    role === 'admin'
+      ? navItems.filter((item) => !ADMIN_MOBILE_PRIMARY_HREFS.has(item.href))
+      : []
+
+  const isMoreActive = mobileMoreItems.some((item) =>
+    isNavItemActive(pathname, item.href)
+  )
+
+  useEffect(() => {
+    setAccountOpen(false)
+    setMoreOpen(false)
+  }, [pathname])
+
+  useEffect(() => {
+    if (!accountOpen) return
+    function handleOutsideClick(e: MouseEvent) {
+      if (accountRef.current && !accountRef.current.contains(e.target as Node)) {
+        setAccountOpen(false)
+      }
+    }
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') setAccountOpen(false)
+    }
+    document.addEventListener('mousedown', handleOutsideClick)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [accountOpen])
+
+  useEffect(() => {
+    if (!moreOpen) return
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') setMoreOpen(false)
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [moreOpen])
 
   async function handleLogout() {
     const supabase = createClient()
@@ -267,16 +282,310 @@ function LogoutButton() {
     router.refresh()
   }
 
+  const accountSettingsHref =
+    role === 'admin' ? '/admin/settings' : '/student/profile'
+  const accountSettingsLabel = role === 'admin' ? 'Parametrlər' : 'Profilim'
+  const userInitial = userName?.charAt(0)?.toUpperCase() || 'U'
+
   return (
-    <button
-      type="button"
-      onClick={handleLogout}
-      className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium text-text-secondary hover:bg-red-50 hover:text-error transition-base"
-    >
-      <svg className="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9" />
-      </svg>
-      Çıxış
-    </button>
+    <>
+      {/* Desktop Sidebar (lg+) */}
+      <aside className="hidden lg:flex fixed left-0 top-0 h-screen w-60 bg-white border-r border-border flex-col z-30 shadow-sm">
+        <div className="px-5 py-4 border-b border-border">
+          <BrandLogo role={role} />
+        </div>
+
+        <nav className="flex-1 overflow-y-auto custom-scrollbar px-3 py-3 space-y-0.5">
+          {navItems.map((item) => {
+            const isActive = isNavItemActive(pathname, item.href)
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  'flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-base group',
+                  isActive
+                    ? 'bg-primary-light text-primary'
+                    : 'text-text-secondary hover:bg-gray-50 hover:text-text-primary'
+                )}
+              >
+                <span
+                  className={cn(
+                    'flex-shrink-0 transition-colors',
+                    isActive
+                      ? 'text-primary'
+                      : 'text-text-secondary group-hover:text-text-primary'
+                  )}
+                >
+                  {item.icon}
+                </span>
+                {item.label}
+              </Link>
+            )
+          })}
+        </nav>
+
+        <div className="border-t border-border p-3 space-y-1">
+          {(userName || userEmail) && (
+            <div className="flex items-center gap-2.5 px-2 py-2">
+              <div className="w-8 h-8 rounded-full bg-primary-light flex items-center justify-center flex-shrink-0">
+                <span className="text-primary font-semibold text-xs">
+                  {userInitial}
+                </span>
+              </div>
+              <div className="min-w-0 flex-1">
+                {userName && (
+                  <p className="text-sm font-medium text-text-primary truncate leading-tight">
+                    {userName}
+                  </p>
+                )}
+                {userEmail && (
+                  <p className="text-xs text-text-secondary truncate">
+                    {userEmail}
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium text-text-secondary hover:bg-red-50 hover:text-error transition-base"
+          >
+            <svg className="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9" />
+            </svg>
+            Çıxış
+          </button>
+        </div>
+      </aside>
+
+      {/* Mobile & Tablet Top Bar (< lg) with top-right Account menu */}
+      <div className="lg:hidden sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-border px-4 py-2.5 flex items-center justify-between gap-3">
+        <Link
+          href={role === 'admin' ? '/admin/dashboard' : '/student/dashboard'}
+          className="min-w-0"
+        >
+          <BrandLogo role={role} />
+        </Link>
+
+        <div className="relative flex-shrink-0" ref={accountRef}>
+          <button
+            type="button"
+            onClick={() => setAccountOpen((prev) => !prev)}
+            aria-expanded={accountOpen}
+            aria-label="Hesab menyusu"
+            className="flex items-center gap-2 rounded-full border border-border bg-white pl-1.5 pr-2.5 py-1 hover:bg-gray-50 transition-colors"
+          >
+            <div className="w-7 h-7 rounded-full bg-primary-light flex items-center justify-center flex-shrink-0">
+              <span className="text-primary font-semibold text-xs">
+                {userInitial}
+              </span>
+            </div>
+            {userName && (
+              <span className="hidden sm:inline text-xs font-medium text-text-primary max-w-[140px] truncate">
+                {userName}
+              </span>
+            )}
+            <svg
+              className={cn(
+                'w-3.5 h-3.5 text-text-secondary transition-transform',
+                accountOpen && 'rotate-180'
+              )}
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2}
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+            </svg>
+          </button>
+
+          {accountOpen && (
+            <div className="absolute right-0 mt-2 w-60 rounded-xl bg-white border border-border shadow-lg py-2 z-40">
+              {(userName || userEmail) && (
+                <div className="px-3.5 py-2 border-b border-border">
+                  {userName && (
+                    <p className="text-sm font-semibold text-text-primary truncate">
+                      {userName}
+                    </p>
+                  )}
+                  {userEmail && (
+                    <p className="text-xs text-text-secondary truncate">
+                      {userEmail}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              <Link
+                href={accountSettingsHref}
+                onClick={() => setAccountOpen(false)}
+                className="flex items-center gap-2.5 px-3.5 py-2.5 text-sm text-text-primary hover:bg-gray-50 transition-colors"
+              >
+                <svg className="w-4 h-4 text-text-secondary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                </svg>
+                {accountSettingsLabel}
+              </Link>
+
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-sm text-error hover:bg-red-50 transition-colors"
+              >
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9" />
+                </svg>
+                Çıxış
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Admin "More" Bottom Sheet on Phones (< md) */}
+      {moreOpen && role === 'admin' && (
+        <div className="md:hidden fixed inset-0 z-40 flex flex-col justify-end">
+          <div
+            className="fixed inset-0 bg-black/40 backdrop-blur-[1px]"
+            onClick={() => setMoreOpen(false)}
+          />
+          <div className="relative z-10 bg-white rounded-t-2xl border-t border-border p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-xl">
+            <div className="flex items-center justify-between mb-3 px-1">
+              <span className="text-sm font-semibold text-text-primary">
+                Bütün bölmələr
+              </span>
+              <button
+                type="button"
+                onClick={() => setMoreOpen(false)}
+                className="p-1.5 rounded-lg text-text-secondary hover:bg-gray-100"
+                aria-label="Bağla"
+              >
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {mobileMoreItems.map((item) => {
+                const isActive = isNavItemActive(pathname, item.href)
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMoreOpen(false)}
+                    className={cn(
+                      'flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl border text-center transition-colors',
+                      isActive
+                        ? 'bg-primary-light border-primary/30 text-primary'
+                        : 'bg-gray-50/70 border-border text-text-secondary hover:text-text-primary hover:bg-gray-100'
+                    )}
+                  >
+                    {item.icon}
+                    <span className="text-xs font-medium leading-tight">
+                      {item.label}
+                    </span>
+                  </Link>
+                )
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Mobile & Tablet Bottom Navigation (< lg) */}
+      <nav
+        aria-label="Aşağı naviqasiya"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-sm border-t border-border shadow-[0_-2px_10px_rgba(0,0,0,0.05)] pb-[env(safe-area-inset-bottom)]"
+      >
+        {/* Tablet (md to lg): all items fit in one row */}
+        <div className="hidden md:flex items-center justify-around px-2 py-1.5">
+          {navItems.map((item) => {
+            const isActive = isNavItemActive(pathname, item.href)
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  'flex flex-col items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg min-w-0 transition-colors',
+                  isActive
+                    ? 'text-primary bg-primary-light/70'
+                    : 'text-text-secondary hover:text-text-primary'
+                )}
+              >
+                {item.icon}
+                <span className="text-[11px] font-medium leading-tight truncate max-w-[84px]">
+                  {item.shortLabel ?? item.label}
+                </span>
+              </Link>
+            )
+          })}
+        </div>
+
+        {/* Phone (< md): 6 items for student, or 4 primary + More for admin */}
+        <div
+          className={cn(
+            'grid md:hidden px-1 py-1.5',
+            role === 'admin' ? 'grid-cols-5' : 'grid-cols-6'
+          )}
+        >
+          {mobilePrimaryItems.map((item) => {
+            const isActive = isNavItemActive(pathname, item.href)
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  'flex flex-col items-center justify-center gap-1 py-1 px-1 rounded-lg min-w-0 transition-colors',
+                  isActive
+                    ? 'text-primary'
+                    : 'text-text-secondary hover:text-text-primary'
+                )}
+              >
+                <span
+                  className={cn(
+                    'p-1 rounded-md transition-colors',
+                    isActive && 'bg-primary-light'
+                  )}
+                >
+                  {item.icon}
+                </span>
+                <span className="text-[10px] font-medium leading-tight truncate max-w-full">
+                  {item.shortLabel ?? item.label}
+                </span>
+              </Link>
+            )
+          })}
+
+          {role === 'admin' && (
+            <button
+              type="button"
+              onClick={() => setMoreOpen((prev) => !prev)}
+              className={cn(
+                'flex flex-col items-center justify-center gap-1 py-1 px-1 rounded-lg min-w-0 transition-colors',
+                isMoreActive || moreOpen
+                  ? 'text-primary'
+                  : 'text-text-secondary hover:text-text-primary'
+              )}
+            >
+              <span
+                className={cn(
+                  'p-1 rounded-md transition-colors',
+                  (isMoreActive || moreOpen) && 'bg-primary-light'
+                )}
+              >
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                </svg>
+              </span>
+              <span className="text-[10px] font-medium leading-tight truncate max-w-full">
+                Digər
+              </span>
+            </button>
+          )}
+        </div>
+      </nav>
+    </>
   )
 }
