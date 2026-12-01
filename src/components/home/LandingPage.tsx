@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import {
@@ -183,9 +184,12 @@ export function LandingPage({ initialUser = null }: { initialUser?: LandingUser 
       <header className="sticky top-0 z-40 border-b border-border bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
           <a href="#ana-sehife" className="flex items-center gap-3">
-            <img
+            <Image
               src="/logo.jpg"
               alt="MathEdu loqosu"
+              width={40}
+              height={40}
+              priority
               className="h-10 w-10 rounded-md border border-border object-cover"
             />
             <div className="leading-tight">
@@ -360,9 +364,12 @@ export function LandingPage({ initialUser = null }: { initialUser?: LandingUser 
 
             <div className="lg:col-span-5">
               <div className="mx-auto max-w-sm rounded-lg border border-border bg-background p-4">
-                <img
+                <Image
                   src="/logo.jpg"
                   alt="MathEdu — Riyaziyyatı anla, gələcəyini qur"
+                  width={384}
+                  height={384}
+                  priority
                   className="w-full rounded-md border border-border object-cover"
                 />
                 <div className="mt-3 flex items-center justify-between border-t border-border pt-3 text-xs text-text-secondary">

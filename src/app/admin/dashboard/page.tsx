@@ -8,48 +8,37 @@ import type { ProfileWithClass } from '@/types/database'
 export default async function AdminDashboardPage() {
   const supabase = await createClient()
 
-  const [
-    studentsRes,
-    activeStudentsRes,
-    classesRes,
-    subjectsRes,
-    topicsRes,
-    videosRes,
-    materialsRes,
-    testsRes,
-    recentStudentsRes,
-  ] = await Promise.all([
+  const [statsRes, recentStudentsRes] = await Promise.all([
+    supabase.rpc('get_admin_dashboard_stats'),
     supabase
       .from('profiles')
-      .select('id', { count: 'exact', head: true })
-      .eq('role', 'student'),
-    supabase
-      .from('profiles')
-      .select('id', { count: 'exact', head: true })
-      .eq('role', 'student')
-      .eq('status', 'active'),
-    supabase.from('classes').select('id', { count: 'exact', head: true }),
-    supabase.from('subjects').select('id', { count: 'exact', head: true }),
-    supabase.from('topics').select('id', { count: 'exact', head: true }),
-    supabase.from('videos').select('id', { count: 'exact', head: true }),
-    supabase.from('materials').select('id', { count: 'exact', head: true }),
-    supabase.from('tests').select('id', { count: 'exact', head: true }),
-    supabase
-      .from('profiles')
-      .select('*, classes(*)')
+      .select('id, first_name, last_name, login, status, created_at, classes(name)')
       .eq('role', 'student')
       .order('created_at', { ascending: false })
       .limit(5),
   ])
 
-  const totalStudents = studentsRes.count ?? 0
-  const activeStudents = activeStudentsRes.count ?? 0
-  const totalClasses = classesRes.count ?? 0
-  const totalSubjects = subjectsRes.count ?? 0
-  const totalTopics = topicsRes.count ?? 0
-  const totalVideos = videosRes.count ?? 0
-  const totalMaterials = materialsRes.count ?? 0
-  const totalTests = testsRes.count ?? 0
+  const statsRow = (
+    Array.isArray(statsRes.data) ? statsRes.data[0] : statsRes.data
+  ) as {
+    total_students?: number
+    active_students?: number
+    total_classes?: number
+    total_subjects?: number
+    total_topics?: number
+    total_videos?: number
+    total_materials?: number
+    total_tests?: number
+  } | null
+
+  const totalStudents = Number(statsRow?.total_students ?? 0)
+  const activeStudents = Number(statsRow?.active_students ?? 0)
+  const totalClasses = Number(statsRow?.total_classes ?? 0)
+  const totalSubjects = Number(statsRow?.total_subjects ?? 0)
+  const totalTopics = Number(statsRow?.total_topics ?? 0)
+  const totalVideos = Number(statsRow?.total_videos ?? 0)
+  const totalMaterials = Number(statsRow?.total_materials ?? 0)
+  const totalTests = Number(statsRow?.total_tests ?? 0)
   const recentStudents = (recentStudentsRes.data ?? []) as unknown as ProfileWithClass[]
 
   const stats = [

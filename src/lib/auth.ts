@@ -1,10 +1,11 @@
+import { cache } from 'react'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import type { Database } from '@/types/database'
 
 type ProfileRow = Database['public']['Tables']['profiles']['Row']
 
-export async function getCurrentProfile() {
+export const getCurrentProfile = cache(async () => {
   const supabase = await createClient()
   const {
     data: { user },
@@ -14,7 +15,7 @@ export async function getCurrentProfile() {
 
   const { data } = await supabase
     .from('profiles')
-    .select('*')
+    .select('id, first_name, last_name, login, role, status, class_id, phone, created_at')
     .eq('id', user.id)
     .single()
 
@@ -23,7 +24,7 @@ export async function getCurrentProfile() {
   if (!profile || profile.status !== 'active') return null
 
   return { user, profile }
-}
+})
 
 export async function requireAdmin() {
   const session = await getCurrentProfile()

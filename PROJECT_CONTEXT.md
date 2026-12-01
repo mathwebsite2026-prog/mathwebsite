@@ -211,3 +211,15 @@
   - Müəllim şagird əlavə edərkən və redaktə edərkən **Nömrə** (`phone`) sahəsi əlavə edildi.
   - **Siniflər** bölməsində istənilən sinfin üzərinə basdıqda həmin sinifdəki şagirdlərin siyahısı (Ad Soyad, Login, Nömrə) modalda açılır və şagirdi birbaşa həmin pəncərədən silmək mümkündür.
   - Şagird profili (`/student/profile`) yalnız oxunaqlıdır — şagird özünə aid heç bir məlumatı dəyişə bilməz.
+
+
+---
+
+### Mərhələ 13 — Performans Auditi və Optimallaşdırma (01.12.2026)
+
+**Görülən işlər:**
+- `src/lib/auth.ts` — `getCurrentProfile()` funksiyası `React.cache()` ilə sarıldı (eyni request daxilində təkrarlanan `getUser()` və `profiles` sorğuları aradan qaldırıldı) və `select('*')` əvəzinə yalnız lazım olan sütunlar seçildi.
+- `supabase/migrations/007_performance_indexes_and_rpc.sql` — `profiles(role, status, created_at)`, `videos/materials/tests(subject_id, topic_id)`, `test_results(test_date)` indeksləri və Admin Dashboard statistikalarını tək sorğuda qaytaran `get_admin_dashboard_stats()` RPC funksiyası əlavə edildi.
+- `src/app/admin/dashboard/page.tsx` — 9 paralel sorğu 2 sorğuya (`get_admin_dashboard_stats` RPC + son 5 şagird) endirildi.
+- `src/app/layout.tsx` — Render-blocking Google Fonts `<link>` teqləri `next/font/google` (`Inter`) ilə əvəz edildi.
+- `src/components/home/LandingPage.tsx` və `next.config.mjs` — `<img>` teqləri `next/image` (`<Image />`) ilə əvəz edildi, `avif`/`webp` format dəstəyi aktivləşdirildi.
