@@ -184,3 +184,14 @@
 - **Auth və Naviqasiya:**
   - Çıxış zamanı ana səhifəyə (`/`) yönləndirmə, giriş səhifəsində (`/login`) ana səhifəyə qayıdış linki.
   - Ana səhifədə (`/`) daxil olmuş istifadəçilər üçün baş hərflərdən ibarət yumru hesab ikonu ("Kabinetə gir" və "Çıxış" menyusu ilə).
+
+---
+
+## Mərhələ 11: Materiallar üçün Aç və Yüklə Dəstəyi (01.12.2026)
+
+- **Admin Paneli (`src/components/admin/MaterialsManager.tsx`):**
+  - Müəllim (admin) üçün materiallar cədvəlində mövcud **Aç** düyməsinin yanında **Yüklə** düyməsi əlavə edildi.
+  - `handleDownloadFile` funksiyası Supabase Storage `createSignedUrl(..., { download: fileName })` vasitəsilə faylı birbaşa cihaz yaddaşına endirir.
+- **Şagird Paneli (`src/components/student/StudentMaterialsView.tsx`):**
+  - Şagirdlər üçün material kartlarında mövcud **Aç** düyməsinin yanında **Yüklə** düyməsi əlavə edildi.
+  - `handleDownload` funksiyası Supabase Storage `createSignedUrl(..., { download: fileName })` vasitəsilə faylı birbaşa cihaz yaddaşına endirir.

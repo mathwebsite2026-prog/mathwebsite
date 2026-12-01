@@ -20,6 +20,7 @@ export function StudentMaterialsView({
   const [subjectFilter, setSubjectFilter] = useState('all')
   const [typeFilter, setTypeFilter] = useState('all')
   const [openingId, setOpeningId] = useState<string | null>(null)
+  const [downloadingId, setDownloadingId] = useState<string | null>(null)
   const [error, setError] = useState('')
 
   const filtered = materials.filter((m) => {
@@ -53,6 +54,38 @@ export function StudentMaterialsView({
       )
     } finally {
       setOpeningId(null)
+    }
+  }
+
+  async function handleDownload(material: MaterialWithClasses) {
+    setError('')
+    setDownloadingId(material.id)
+    try {
+      const ext = material.file_path.split('.').pop() || (material.file_type === 'pdf' ? 'pdf' : 'png')
+      const safeTitle = material.title.replace(/[\\/:*?"<>|]/g, '_').trim() || 'material'
+      const fileName = `${safeTitle}.${ext}`
+
+      const supabase = createClient()
+      const { data, error: signErr } = await supabase.storage
+        .from('materials')
+        .createSignedUrl(material.file_path, 3600, { download: fileName })
+
+      if (signErr || !data?.signedUrl) {
+        throw new Error('Fayl yüklənərkən xəta baş verdi.')
+      }
+
+      const link = document.createElement('a')
+      link.href = data.signedUrl
+      link.download = fileName
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Fayl yüklənərkən xəta baş verdi.'
+      )
+    } finally {
+      setDownloadingId(null)
     }
   }
 
@@ -144,13 +177,23 @@ export function StudentMaterialsView({
                     {formatFileSize(material.file_size)} ·{' '}
                     {formatDate(material.created_at)}
                   </span>
-                  <Button
-                    size="sm"
-                    loading={openingId === material.id}
-                    onClick={() => handleOpen(material)}
-                  >
-                    Aç
-                  </Button>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      loading={downloadingId === material.id}
+                      onClick={() => handleDownload(material)}
+                    >
+                      Yüklə
+                    </Button>
+                    <Button
+                      size="sm"
+                      loading={openingId === material.id}
+                      onClick={() => handleOpen(material)}
+                    >
+                      Aç
+                    </Button>
+                  </div>
                 </div>
               </Card>
             ))}
