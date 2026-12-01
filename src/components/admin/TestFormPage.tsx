@@ -272,7 +272,7 @@ export function TestFormPage({
         if (qErr) throw new Error(qErr.message)
       }
 
-      router.push('/admin/tests')
+      router.replace('/admin/tests')
       router.refresh()
     } catch (err) {
       setFormError(err instanceof Error ? err.message : 'Xəta baş verdi.')
@@ -594,6 +594,12 @@ export function TestFormPage({
               onChange={setSelectedClassIds}
             />
           </Card>
+
+          {formError && (
+            <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              {formError}
+            </div>
+          )}
 
           <div className="flex justify-end gap-3">
             <Link href="/admin/tests">
