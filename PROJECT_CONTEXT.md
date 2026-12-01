@@ -223,3 +223,10 @@
 - `src/app/admin/dashboard/page.tsx` — 9 paralel sorğu 2 sorğuya (`get_admin_dashboard_stats` RPC + son 5 şagird) endirildi.
 - `src/app/layout.tsx` — Render-blocking Google Fonts `<link>` teqləri `next/font/google` (`Inter`) ilə əvəz edildi.
 - `src/components/home/LandingPage.tsx` və `next.config.mjs` — `<img>` teqləri `next/image` (`<Image />`) ilə əvəz edildi, `avif`/`webp` format dəstəyi aktivləşdirildi.
+
+---
+
+### Mərhələ 14 — Test Bitirmə İcazə Xətasının Düzəldilməsi (01.12.2026)
+
+**Görülən işlər:**
+- `supabase/migrations/008_grant_tests_permissions.sql` — Şagird testi yazıb bitirdikdə (`/api/tests/[id]/submit`) yaranan `Test tapılmadı: permission denied for table tests` xətasını aradan qaldırmaq üçün `public.tests`, `public.test_questions`, `public.test_attempts` və `public.test_results` cədvəllərinə `authenticated` və `service_role` rolları üçün SQL `GRANT` icazələri əlavə edildi.
