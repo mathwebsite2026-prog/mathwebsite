@@ -302,6 +302,7 @@ export function Sidebar({ role, userName, userEmail }: SidebarProps) {
               <Link
                 key={item.href}
                 href={item.href}
+                prefetch={true}
                 className={cn(
                   'flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-base group',
                   isActive
@@ -540,6 +541,7 @@ export function Sidebar({ role, userName, userEmail }: SidebarProps) {
               <Link
                 key={item.href}
                 href={item.href}
+                prefetch={true}
                 className={cn(
                   'flex flex-col items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg min-w-0 transition-colors',
                   isActive
@@ -569,6 +571,7 @@ export function Sidebar({ role, userName, userEmail }: SidebarProps) {
               <Link
                 key={item.href}
                 href={item.href}
+                prefetch={true}
                 className={cn(
                   'flex flex-col items-center justify-center gap-1 py-1 px-1 rounded-lg min-w-0 transition-colors',
                   isActive
