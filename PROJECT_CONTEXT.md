@@ -1,0 +1,152 @@
+# PROJECT_CONTEXT.md
+
+> Bu fayl agent tərəfindən idarə edilir. Hər mərhələnin sonunda yenilənir.
+> Yeni söhbətdə bu faylı agentə ver ki, hardayıq bilsin.
+
+---
+
+## ✅ Tamamlanan Mərhələlər
+
+### Mərhələ 1 — Arxitektura (30.11.2026)
+
+**Görülən işlər:**
+- Next.js 14 (App Router) layihə strukturu yaradıldı
+- Bütün qovluqlar əl ilə yaradıldı (admin + şagird route-ları)
+- TypeScript tipləri yazıldı (`src/types/database.ts`)
+- Supabase client faylları yaradıldı (`client.ts`, `server.ts`)
+- Utility funksiyalar yazıldı (`utils.ts`)
+- Tailwind konfiqurasiyası tamamlandı (rəng palitrası daxil)
+- DB migration faylı hazırlandı
+- `.env.example`, `SETUP.md`, `.gitignore` yaradıldı
+
+**Verilənlər bazası:**
+- `001_initial_schema.sql` hazırdır — Supabase SQL Editor-da icra edilməlidir
+- Cədvəllər: `profiles`, `classes`, `subjects`, `topics`, `videos`, `video_classes`, `materials`, `material_classes`, `tests`, `test_classes`, `test_results`
+- RLS aktiv edilib (tam politikalar Mərhələ 3-də)
+- `updated_at` trigger-ləri quraşdırılıb
+- `handle_new_user()` trigger — yeni istifadəçi yaradıldıqda profil avtomatik əlavə olunur
+
+---
+
+### Mərhələ 2 — Əsas quruluş və dizayn (30.11.2026)
+
+**Görülən işlər:**
+- `src/app/globals.css` — Tailwind bazası, custom scrollbar, focus ring və utility-lər
+- `src/app/layout.tsx` — Root layout (`az` dili, Inter şrifti, metadata)
+- `src/app/page.tsx` — Ana səhifə (`/login`-ə yönləndirir)
+- `src/app/(auth)/login/page.tsx` və `layout.tsx` — Giriş səhifəsi UI (şifrə göstər/gizlə, xəta bildirişi, loading state)
+- `src/components/ui/` — `Button`, `Input`, `Card` (`CardHeader`, `CardDivider`), `Badge` və `index.ts`
+- `src/components/shared/` — `Sidebar` (admin/student naviqasiyası), `Header` (breadcrumbs, actions), `PageWrapper`, `PageContent` və `index.ts`
+
+**Hələ edilməyənlər (növbəti mərhələlər üçün):**
+- `npm install` icra edilməyib (istifadəçi özü etməlidir)
+- Supabase layihəsi qurulmayıb (istifadəçi özü etməlidir)
+- `.env.local` doldurulmayıb
+- Admin hesabı yaradılmayıb
+- Storage bucket yaradılmayıb
+
+**Məlum xətalar:** Yoxdur
+
+---
+
+### Mərhələ 3 — Auth və RLS Politikaları (30.11.2026)
+
+**Görülən işlər:**
+- `supabase/migrations/002_rls_policies.sql` — Bütün 11 cədvəl üçün tam RLS politikaları və rekursiyasız köməkçi funksiyalar (`is_admin()`, `is_active_user()`, `get_my_class_id()`)
+- `src/middleware.ts` — Supabase Auth sessiya yeniləməsi və rol əsaslı route qorunması (`/admin/*`, `/student/*`, `/login`)
+- `src/lib/auth.ts` — Server-side auth helper-lər (`getCurrentProfile`, `requireAdmin`, `requireStudent`)
+- `src/app/(auth)/login/page.tsx` — Real Supabase `signInWithPassword` inteqrasiyası, aktivlik və rol yoxlanışı
+- `src/components/shared/Sidebar.tsx` — Çıxış (`signOut`) düyməsi əlavə edildi
+
+---
+
+### Mərhələ 4 — Admin Paneli (Əsas İdarəetmə) (30.11.2026)
+
+**Görülən işlər:**
+- `src/components/ui/Modal.tsx` — Yenidən istifadə edilə bilən modal komponenti (`src/components/ui/index.ts`-dən ixrac edildi)
+- `src/app/admin/layout.tsx` — Admin route-ları üçün `requireAdmin()` yoxlaması, `Sidebar` və `PageWrapper`
+- `src/app/admin/dashboard/page.tsx` — Admin Dashboard (şagird, sinif, fənn, mövzu, video, material, test sayları, son 5 şagird və sürətli keçidlər)
+- `src/app/admin/classes/page.tsx` və `src/components/admin/ClassesManager.tsx` — Siniflər CRUD (yaratma, redaktə, aktiv/deaktiv etmə, silmə, axtarış)
+- `src/app/admin/subjects/page.tsx` və `src/components/admin/SubjectsManager.tsx` — Fənlər və Mövzular CRUD (iki panelli idarəetmə, yaratma, redaktə, aktiv/deaktiv, silmə)
+- `src/app/api/admin/students/route.ts` və `src/app/api/admin/students/[id]/route.ts` — Admin service-role API route-ları (`POST`, `PATCH`, `DELETE`)
+- `src/app/admin/students/page.tsx` və `src/components/admin/StudentsManager.tsx` — Şagirdlər CRUD (yaratma, redaktə, şifrə yeniləmə, bloklama/bloku açma, sinif/status filtri, silmə)
+- `src/types/database.ts`, `src/lib/supabase/client.ts`, `src/lib/supabase/server.ts` — `@supabase/supabase-js` v2.120 + `@supabase/ssr` v0.5.2 tip uyğunsuzluğu düzəldildi (`npx tsc --noEmit` xətasız keçir)
+
+---
+
+### Mərhələ 5 — Admin Paneli (Kontent və Nəticələr) (01.12.2026)
+
+**Görülən işlər:**
+- `supabase/migrations/003_storage_policies.sql` — `materials` private bucket və Storage RLS politikaları (admin tam icazə, aktiv şagirdlər öz sinfinə təyin edilmiş materialları oxuya bilər)
+- `src/components/admin/ContentFormFields.tsx` — Kontent formaları üçün ortaq `SubjectTopicSelect` (fənnə görə mövzu filtrasiyası) və `ClassCheckboxGroup` (siniflərə təyin etmə) komponentləri
+- `src/app/admin/videos/page.tsx` və `src/components/admin/VideosManager.tsx` — Videolar CRUD (YouTube linki, avtomatik embed URL, modal içi canlı önizləmə, fənn/sinif/status filtrləri, siniflərə təyin)
+- `src/app/admin/materials/page.tsx` və `src/components/admin/MaterialsManager.tsx` — Materiallar CRUD (Supabase Storage `materials` bucket-ə PDF/şəkil yükləmə, signed URL ilə açma, ölçü/növ yoxlanışı, siniflərə təyin, silindikdə faylın da silinməsi)
+- `src/app/admin/tests/page.tsx` və `src/components/admin/TestsManager.tsx` — Testlər CRUD (Google Forms linki, test tarixi, siniflərə təyin, fənn/sinif/status filtrləri)
+- `src/app/admin/results/page.tsx` və `src/components/admin/ResultsManager.tsx` — Test Nəticələri CRUD (şagird və test seçimi, bal/maksimum bal, canlı faiz hesablanması, qeyd, unikal nəticə yoxlanışı)
+
+---
+
+### Mərhələ 6 — Şagird Paneli (01.12.2026)
+
+**Görülən işlər:**
+- `src/app/student/layout.tsx` — Şagird route-ları üçün `requireStudent()` yoxlaması, `Sidebar` (`role="student"`) və `PageWrapper`
+- `src/app/student/dashboard/page.tsx` — Şagird Dashboard (sinif məlumatı, video/material/test sayları, orta nəticə %, son 5 test nəticəsi)
+- `src/app/student/videos/page.tsx` və `src/components/student/StudentVideosView.tsx` — Sinifə təyin edilmiş dərs videoları (axtarış, fənn filtri, modal içi YouTube embed pleyer)
+- `src/app/student/materials/page.tsx` və `src/components/student/StudentMaterialsView.tsx` — Sinifə təyin edilmiş PDF/şəkil materialları (axtarış, fənn və növ filtrləri, signed URL ilə açma)
+- `src/app/student/tests/page.tsx` və `src/components/student/StudentTestsView.tsx` — Sinifə təyin edilmiş Google Forms testləri (axtarış, fənn filtri, "Testə başla" keçidi)
+- `src/app/student/results/page.tsx` — Şagirdin öz test nəticələri (ümumi test sayı, orta və ən yüksək faiz, ətraflı cədvəl)
+- `src/app/student/profile/page.tsx` — Şagirdin şəxsi profil məlumatları
+
+---
+
+### Mərhələ 7 — Yekunlaşdırma və Deploy Hazırlığı (01.12.2026)
+
+**Görülən işlər:**
+- `src/app/admin/settings/page.tsx` və `src/components/admin/SettingsManager.tsx` — Admin Parametrlər səhifəsi (profil ad/soyad yeniləmə, şifrə yeniləmə, sistem statusu)
+- `npx tsc --noEmit` — TypeScript tip yoxlanışı xətasız keçdi
+- `npm run build` — Windows sandbox mühitində `.next` qovluğuna `EPERM: operation not permitted, mkdir` verdiyi üçün lokalda istifadəçi tərəfindən təsdiqlənməlidir
+
+**Supabase & Vercel Deploy Yoxlama Siyahısı:**
+- [ ] `npm install` icra edilib
+- [ ] Supabase layihəsi yaradılıb və `001_initial_schema.sql`, `002_rls_policies.sql`, `003_storage_policies.sql` icra edilib
+- [ ] `.env.local` (və Vercel Environment Variables) doldurulub: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
+- [ ] İlk Admin hesabı Supabase Auth-da yaradılıb və `profiles` cədvəlində `role = 'admin'` təyin edilib
+- [ ] `npm run build` lokalda xətasız keçir
+- [ ] Vercel-ə deploy edilib və `/login` üzərindən giriş yoxlanılıb
+
+---
+
+### Mərhələ 8 — Yeni İctimai Ana Səhifə (MathEdu) (01.12.2026)
+
+**Görülən işlər:**
+- `public/logo.jpg` — İstifadəçinin təqdim etdiyi MathEdu loqosu əlavə edildi
+- `src/app/icon.svg` — Sadələşdirilmiş SVG favicon yaradıldı
+- `src/components/home/LandingPage.tsx` — Mövcud dizayn dilinə və rəng palitrasına uyğun, tam responsive ictimai ana səhifə (Navbar + mobil menyu, Hero, Müəllim haqqında, Tədris istiqamətləri, Riyaziyyat dünyası, Nəticələr strukturu, Əlaqə — WhatsApp/Instagram, və mövcud `/login` səhifəsinə yönləndirən Giriş düymələri)
+- `src/app/page.tsx` — Yönləndirmə (`/login`) əvəzinə yeni ictimai ana səhifə və SEO metadata əlavə edildi
+- `src/app/api/admin/students/[id]/route.ts` — `PATCH` metodunda şifrə yenilənməzdən əvvəl `role === 'student'` yoxlanışı əlavə edildi
+- `npx tsc --noEmit` — Xətasız keçdi
+
+---
+
+## 🎉 Bütün Mərhələlər Tamamlandı
+
+---
+
+## 📦 Texnologiya
+
+| | |
+|---|---|
+| Framework | Next.js 14 (App Router) |
+| Dil | TypeScript |
+| Stil | Tailwind CSS |
+| DB | Supabase (PostgreSQL) |
+| Auth | Supabase Auth |
+| Storage | Supabase Storage |
+| Deploy | Vercel |
+
+## 🎨 Rəng Palitrası
+- Əsas: `#1e40af`
+- Fon: `#f8fafc`
+- Sərhəd: `#e2e8f0`
+- Mətn: `#0f172a`, `#475569`
+- Uğur: `#16a34a` | Xəta: `#dc2626` | Xəbərdarlıq: `#d97706`
