@@ -94,9 +94,7 @@ export function StudentTestsView({ tests, subjects }: StudentTestsViewProps) {
                       : formatDate(test.created_at)}
                   </span>
                   <a
-                    href={test.forms_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href={`/student/tests/${test.id}`}
                     className="inline-flex items-center justify-center px-3 py-1.5 text-xs font-medium text-white bg-primary hover:bg-primary-hover rounded-lg transition-colors"
                   >
                     Testə başla

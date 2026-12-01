@@ -73,11 +73,39 @@ export type Test = {
   id: string
   title: string
   description: string | null
-  forms_url: string
+  forms_url: string | null
+  pdf_path: string | null
+  total_questions: number
+  closed_questions: number
+  open_questions: number
+  starts_at: string | null
+  duration_minutes: number
   subject_id: string | null
   topic_id: string | null
   test_date: string | null
   status: ContentStatus
+  created_at: string
+  updated_at: string
+}
+
+export type TestQuestion = {
+  id: string
+  test_id: string
+  question_number: number
+  question_type: 'closed' | 'open'
+  correct_answer: string
+  points: number
+  created_at: string
+}
+
+export type TestAttempt = {
+  id: string
+  test_id: string
+  student_id: string
+  started_at: string
+  submitted_at: string | null
+  answers: Record<string, string>
+  score: number | null
   created_at: string
   updated_at: string
 }
@@ -187,6 +215,18 @@ export type Database = {
         Row: Test
         Insert: Omit<Test, 'id' | 'created_at' | 'updated_at'>
         Update: Partial<Omit<Test, 'id' | 'created_at'>>
+        Relationships: []
+      }
+      test_questions: {
+        Row: TestQuestion
+        Insert: Omit<TestQuestion, 'id' | 'created_at'>
+        Update: Partial<Omit<TestQuestion, 'id' | 'created_at'>>
+        Relationships: []
+      }
+      test_attempts: {
+        Row: TestAttempt
+        Insert: Omit<TestAttempt, 'id' | 'created_at' | 'updated_at'>
+        Update: Partial<Omit<TestAttempt, 'id' | 'created_at'>>
         Relationships: []
       }
       test_classes: {
