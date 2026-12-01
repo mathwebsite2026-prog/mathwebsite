@@ -2,6 +2,8 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { createClient } from '@/lib/supabase/client'
 import {
   Award,
   BookOpen,
@@ -149,8 +151,31 @@ const FORMULAS = [
   },
 ]
 
-export function LandingPage() {
+interface LandingUser {
+  firstName: string
+  lastName: string
+  role: 'admin' | 'student'
+}
+
+export function LandingPage({ initialUser = null }: { initialUser?: LandingUser | null }) {
+  const router = useRouter()
+  const [user, setUser] = useState<LandingUser | null>(initialUser)
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+
+  const initials = user
+    ? `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`.toUpperCase() || 'U'
+    : ''
+  const cabinetHref =
+    user?.role === 'admin' ? '/admin/dashboard' : '/student/dashboard'
+
+  async function handleLogout() {
+    const supabase = createClient()
+    await supabase.auth.signOut()
+    setUser(null)
+    setAccountMenuOpen(false)
+    router.refresh()
+  }
 
   return (
     <div className="min-h-screen bg-background text-text-primary">
@@ -184,24 +209,86 @@ export function LandingPage() {
                 {item.label}
               </a>
             ))}
-            <Link
-              href="/login"
-              className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-hover"
-            >
-              <LogIn className="h-4 w-4" />
-              Giriş
-            </Link>
+            {user ? (
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setAccountMenuOpen((prev) => !prev)}
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-sm font-bold text-white shadow-sm transition-transform hover:scale-105"
+                  aria-label="Hesab menyusu"
+                >
+                  {initials}
+                </button>
+                {accountMenuOpen && (
+                  <div className="absolute right-0 mt-2 w-48 rounded-xl border border-border bg-white p-1.5 shadow-lg z-50">
+                    <Link
+                      href={cabinetHref}
+                      onClick={() => setAccountMenuOpen(false)}
+                      className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-text-primary hover:bg-slate-100"
+                    >
+                      Kabinetə gir
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-red-600 hover:bg-red-50"
+                    >
+                      Çıxış
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <Link
+                href="/login"
+                className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-hover"
+              >
+                <LogIn className="h-4 w-4" />
+                Giriş
+              </Link>
+            )}
           </nav>
 
           {/* Mobile Menu Button */}
           <div className="flex items-center gap-2 md:hidden">
-            <Link
-              href="/login"
-              className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-white"
-            >
-              <LogIn className="h-4 w-4" />
-              Giriş
-            </Link>
+            {user ? (
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setAccountMenuOpen((prev) => !prev)}
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-xs font-bold text-white shadow-sm"
+                  aria-label="Hesab menyusu"
+                >
+                  {initials}
+                </button>
+                {accountMenuOpen && (
+                  <div className="absolute right-0 mt-2 w-44 rounded-xl border border-border bg-white p-1.5 shadow-lg z-50">
+                    <Link
+                      href={cabinetHref}
+                      onClick={() => setAccountMenuOpen(false)}
+                      className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-text-primary hover:bg-slate-100"
+                    >
+                      Kabinetə gir
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-red-600 hover:bg-red-50"
+                    >
+                      Çıxış
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <Link
+                href="/login"
+                className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-white"
+              >
+                <LogIn className="h-4 w-4" />
+                Giriş
+              </Link>
+            )}
             <button
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}

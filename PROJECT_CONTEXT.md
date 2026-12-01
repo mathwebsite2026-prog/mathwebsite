@@ -164,3 +164,23 @@
 - Sərhəd: `#e2e8f0`
 - Mətn: `#0f172a`, `#475569`
 - Uğur: `#16a34a` | Xəta: `#dc2626` | Xəbərdarlıq: `#d97706`
+
+
+---
+
+## Mərhələ 10: İnteraktiv PDF Testlər, Cavab Kartı və Naviqasiya Təkmilləşdirmələri
+
+- **Verilənlər Bazası (`005_interactive_tests.sql`):**
+  - `tests` cədvəlinə `pdf_path`, `total_questions`, `closed_questions`, `open_questions`, `starts_at`, `duration_minutes` sütunları əlavə edildi.
+  - `test_questions` (qapalı/açıq suallar, doğru cavab, kəsr ballar `numeric(6,2)`) və `test_attempts` (taymer və cavabların saxlanması) cədvəlləri yaradıldı.
+  - `tests` private Storage bucket və RLS politikaları əlavə edildi.
+- **Müəllim Test İdarəetməsi:**
+  - Tam səhifə formatında test yaratma (`/admin/tests/new`) və redaktə (`/admin/tests/[id]/edit`) səhifələri (`TestFormPage.tsx`).
+  - 100 ballıq sistem (kəsr ədədlər `.` və `,` dəstəyi ilə), riyazi işarələr klaviaturası (`MathSymbolKeyboard.tsx`).
+  - Test statistikası səhifəsi (`/admin/tests/[id]`): iştirakçı sayı, orta/ən yüksək/ən aşağı bal və bal sırası ilə sıralanmış iştirakçı cədvəli.
+- **Şagird Test Səhifəsi və Cavab Kartı:**
+  - `/student/tests/[id]` (`TestRunner.tsx`): geri sayım taymeri, PDF böyütmə, 10-luq bloklarla qapalı suallar + açıq suallar üçün riyazi klaviatura.
+  - Server-side yoxlama (`/api/tests/[id]/submit`) və nəticələrin avtomatik `test_results`-a yazılması.
+- **Auth və Naviqasiya:**
+  - Çıxış zamanı ana səhifəyə (`/`) yönləndirmə, giriş səhifəsində (`/login`) ana səhifəyə qayıdış linki.
+  - Ana səhifədə (`/`) daxil olmuş istifadəçilər üçün baş hərflərdən ibarət yumru hesab ikonu ("Kabinetə gir" və "Çıxış" menyusu ilə).

@@ -235,6 +235,15 @@ export default function LoginPage() {
               Admin ilə əlaqə saxlayın.
             </span>
           </p>
+
+          <div className="mt-4 text-center">
+            <a
+              href="/"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+            >
+              ← Ana səhifəyə qayıt
+            </a>
+          </div>
         </div>
 
         {/* Footer */}

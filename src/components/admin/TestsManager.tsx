@@ -400,9 +400,9 @@ export function TestsManager({
       <Header
         title="Testlər"
         actions={
-          <Button onClick={openCreateModal}>
-            + Yeni test
-          </Button>
+          <Link href="/admin/tests/new">
+            <Button>+ Yeni test</Button>
+          </Link>
         }
       />
 
@@ -520,13 +520,11 @@ export function TestsManager({
                       Statistika
                     </Button>
                   </Link>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => openEditModal(test)}
-                  >
-                    Redaktə
-                  </Button>
+                  <Link href={`/admin/tests/${test.id}/edit`}>
+                    <Button variant="secondary" size="sm">
+                      Redaktə
+                    </Button>
+                  </Link>
                   <Button
                     variant="danger"
                     size="sm"
