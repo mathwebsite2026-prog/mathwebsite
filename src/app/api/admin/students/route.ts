@@ -6,6 +6,7 @@ interface CreateStudentBody {
   first_name?: string
   last_name?: string
   login?: string
+  phone?: string | null
   password?: string
   class_id?: string | null
 }
@@ -29,6 +30,7 @@ export async function POST(request: Request) {
   const firstName = body.first_name?.trim() ?? ''
   const lastName = body.last_name?.trim() ?? ''
   const rawLogin = body.login?.trim().toLowerCase() ?? ''
+  const phone = body.phone?.trim() || null
   const password = body.password ?? ''
   const classId = body.class_id || null
 
@@ -92,6 +94,13 @@ export async function POST(request: Request) {
       { error: authError?.message || 'İstifadəçi yaradılmadı.' },
       { status: 400 }
     )
+  }
+
+  if (phone !== null) {
+    await adminClient
+      .from('profiles')
+      .update({ phone })
+      .eq('id', authData.user.id)
   }
 
   const { data: profileData } = await adminClient

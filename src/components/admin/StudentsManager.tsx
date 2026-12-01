@@ -41,6 +41,7 @@ export function StudentsManager({
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
   const [login, setLogin] = useState('')
+  const [phone, setPhone] = useState('')
   const [password, setPassword] = useState('')
   const [classId, setClassId] = useState('')
   const [status, setStatus] = useState<UserStatus>('active')
@@ -69,6 +70,7 @@ export function StudentsManager({
     setFirstName('')
     setLastName('')
     setLogin('')
+    setPhone('')
     setPassword('')
     setClassId('')
     setStatus('active')
@@ -81,6 +83,7 @@ export function StudentsManager({
     setFirstName(student.first_name)
     setLastName(student.last_name)
     setLogin(student.login)
+    setPhone(student.phone ?? '')
     setPassword('')
     setClassId(student.class_id ?? '')
     setStatus(student.status)
@@ -101,6 +104,7 @@ export function StudentsManager({
           body: JSON.stringify({
             first_name: firstName.trim(),
             last_name: lastName.trim(),
+            phone: phone.trim() || null,
             class_id: classId || null,
             status,
             ...(password ? { password } : {}),
@@ -124,6 +128,7 @@ export function StudentsManager({
             first_name: firstName.trim(),
             last_name: lastName.trim(),
             login: login.trim(),
+            phone: phone.trim() || null,
             password,
             class_id: classId || null,
           }),
@@ -397,6 +402,14 @@ export function StudentsManager({
                 : 'Şagird bu login ilə sistemə daxil olacaq.'
             }
             required={!editingStudent}
+          />
+
+          <Input
+            label="Nömrə"
+            type="tel"
+            placeholder="Məs: +994 50 123 45 67"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
           />
 
           <Input

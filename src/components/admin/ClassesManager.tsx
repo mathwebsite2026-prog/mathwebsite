@@ -6,10 +6,20 @@ import { createClient } from '@/lib/supabase/client'
 import { Header, PageContent } from '@/components/shared'
 import { Button, Card, Input, Badge, Modal } from '@/components/ui'
 import { formatDate } from '@/lib/utils'
-import type { Class } from '@/types/database'
+import type { Class, UserStatus } from '@/types/database'
+
+export interface ClassStudent {
+  id: string
+  first_name: string
+  last_name: string
+  login: string
+  phone: string | null
+  status: UserStatus
+}
 
 export interface ClassWithCount extends Class {
   student_count: number
+  students: ClassStudent[]
 }
 
 interface ClassesManagerProps {
@@ -33,6 +43,11 @@ export function ClassesManager({ initialClasses }: ClassesManagerProps) {
   // Delete modal state
   const [deletingClass, setDeletingClass] = useState<ClassWithCount | null>(null)
   const [deleting, setDeleting] = useState(false)
+
+  // Class students modal state
+  const [viewingClassId, setViewingClassId] = useState<string | null>(null)
+  const [deletingStudentId, setDeletingStudentId] = useState<string | null>(null)
+  const viewingClass = classes.find((c) => c.id === viewingClassId) ?? null
 
   const filtered = classes.filter((c) =>
     c.name.toLowerCase().includes(search.trim().toLowerCase())
@@ -80,7 +95,7 @@ export function ClassesManager({ initialClasses }: ClassesManagerProps) {
         setClasses((prev) =>
           prev.map((c) =>
             c.id === editingClass.id
-              ? { ...(data as Class), student_count: c.student_count }
+              ? { ...(data as Class), student_count: c.student_count, students: c.students }
               : c
           )
         )
@@ -94,7 +109,7 @@ export function ClassesManager({ initialClasses }: ClassesManagerProps) {
         if (insertError) throw insertError
 
         setClasses((prev) => [
-          { ...(data as Class), student_count: 0 },
+          { ...(data as Class), student_count: 0, students: [] },
           ...prev,
         ])
       }
@@ -222,8 +237,12 @@ export function ClassesManager({ initialClasses }: ClassesManagerProps) {
                 </thead>
                 <tbody className="divide-y divide-border">
                   {filtered.map((cls) => (
-                    <tr key={cls.id} className="hover:bg-gray-50/60">
-                      <td className="py-3.5 px-5 font-medium text-text-primary">
+                    <tr
+                      key={cls.id}
+                      onClick={() => setViewingClassId(cls.id)}
+                      className="hover:bg-gray-50/60 cursor-pointer"
+                    >
+                      <td className="py-3.5 px-5 font-medium text-primary hover:underline">
                         {cls.name}
                       </td>
                       <td className="py-3.5 px-5 text-text-secondary">
@@ -237,7 +256,10 @@ export function ClassesManager({ initialClasses }: ClassesManagerProps) {
                       <td className="py-3.5 px-5 text-xs text-text-secondary">
                         {formatDate(cls.created_at)}
                       </td>
-                      <td className="py-3.5 px-5 text-right">
+                      <td
+                        className="py-3.5 px-5 text-right"
+                        onClick={(e) => e.stopPropagation()}
+                      >
                         <div className="inline-flex items-center gap-1.5">
                           <Button
                             variant="ghost"
@@ -271,6 +293,104 @@ export function ClassesManager({ initialClasses }: ClassesManagerProps) {
           )}
         </Card>
       </PageContent>
+
+      {/* Class Students Modal */}
+      <Modal
+        open={!!viewingClass}
+        onClose={() => setViewingClassId(null)}
+        title={viewingClass ? `${viewingClass.name} — Şagirdlər` : 'Şagirdlər'}
+      >
+        {viewingClass && (
+          <div className="space-y-3">
+            {viewingClass.students.length === 0 ? (
+              <p className="py-8 text-center text-sm text-text-secondary">
+                Bu sinifdə hələ şagird yoxdur.
+              </p>
+            ) : (
+              <div className="overflow-x-auto max-h-[60vh] overflow-y-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b border-border bg-gray-50/70 text-left text-xs text-text-secondary">
+                      <th className="py-2.5 px-3 font-medium">Ad Soyad</th>
+                      <th className="py-2.5 px-3 font-medium">Login</th>
+                      <th className="py-2.5 px-3 font-medium">Nömrə</th>
+                      <th className="py-2.5 px-3 font-medium text-right">Əməliyyat</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {viewingClass.students.map((student) => (
+                      <tr key={student.id} className="hover:bg-gray-50/50">
+                        <td className="py-2.5 px-3 font-medium text-text-primary">
+                          {student.first_name} {student.last_name}
+                        </td>
+                        <td className="py-2.5 px-3 text-text-secondary">
+                          @{student.login}
+                        </td>
+                        <td className="py-2.5 px-3 text-text-secondary">
+                          {student.phone || '—'}
+                        </td>
+                        <td className="py-2.5 px-3 text-right">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            loading={deletingStudentId === student.id}
+                            className="text-error hover:text-error hover:bg-red-50"
+                            onClick={async () => {
+                              setDeletingStudentId(student.id)
+                              setError('')
+                              try {
+                                const res = await fetch(
+                                  `/api/admin/students/${student.id}`,
+                                  { method: 'DELETE' }
+                                )
+                                const json = (await res.json()) as {
+                                  error?: string
+                                }
+                                if (!res.ok) {
+                                  throw new Error(
+                                    json.error || 'Şagird silinmədi.'
+                                  )
+                                }
+                                setClasses((prev) =>
+                                  prev.map((c) =>
+                                    c.id === viewingClass.id
+                                      ? {
+                                          ...c,
+                                          students: c.students.filter(
+                                            (s) => s.id !== student.id
+                                          ),
+                                          student_count: Math.max(
+                                            0,
+                                            c.student_count - 1
+                                          ),
+                                        }
+                                      : c
+                                  )
+                                )
+                                router.refresh()
+                              } catch (err) {
+                                setError(
+                                  err instanceof Error
+                                    ? err.message
+                                    : 'Şagird silinərkən xəta baş verdi.'
+                                )
+                              } finally {
+                                setDeletingStudentId(null)
+                              }
+                            }}
+                          >
+                            Sil
+                          </Button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
+      </Modal>
 
       {/* Create / Edit Modal */}
       <Modal

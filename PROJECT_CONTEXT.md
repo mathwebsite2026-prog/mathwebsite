@@ -195,3 +195,19 @@
 - **Şagird Paneli (`src/components/student/StudentMaterialsView.tsx`):**
   - Şagirdlər üçün material kartlarında mövcud **Aç** düyməsinin yanında **Yüklə** düyməsi əlavə edildi.
   - `handleDownload` funksiyası Supabase Storage `createSignedUrl(..., { download: fileName })` vasitəsilə faylı birbaşa cihaz yaddaşına endirir.
+
+- **Kabinetdən Ana Səhifəyə Qayıdış (`src/components/shared/Sidebar.tsx`):**
+  - Hesabdan çıxış etmədən birbaşa ana səhifəyə (`/`) qayıtmaq üçün **Ana səhifə** düyməsi əlavə edildi:
+    - **PC (`lg+`):** Sol yan panelin alt hissəsində, `Çıxış` düyməsinin üstündə.
+    - **Planşet (`sm`–`lg`):** Yuxarı paneldə hesab menyusunun yanında ikon + "Ana səhifə" yazısı ilə və hesab menyusunun daxilində.
+    - **Telefon (`< sm`):** Yuxarı paneldə yığcam ev ikonu kimi və hesab menyusunun daxilində.
+- **Test Bitirmə və Nəticə Ekranı (`src/components/student/TestRunner.tsx`, `src/app/api/tests/[id]/submit/route.ts`):**
+  - `handleSubmit` içində brauzer tərəfindən bloklana bilən `confirm()` dialoqu silindi ki, **Testi bitir** düyməsinə basıldıqda test dərhal tamamlansın və nəticə göstərilsin.
+  - Mobil/planşet görünüşündə test bitdikdən sonra cavab kartı pəncərəsi (`setSheetOpen(false)`) avtomatik bağlanır.
+  - Nəticə kartında ümumi testlər bölməsinə (`/student/tests`) qayıdan **Çıx** düyməsi əlavə edildi.
+  - `/api/tests/[id]/submit` endpoint-ində `test_attempts` və `test_results` yazılma xətalarının yoxlanması əlavə edildi.
+- **Siniflər və Şagird Nömrəsi (`006_student_phone.sql`, `StudentsManager.tsx`, `ClassesManager.tsx`, `src/app/admin/classes/page.tsx`, `/api/admin/students`):**
+  - `profiles` cədvəlinə `phone` sütunu əlavə edildi (`supabase/migrations/006_student_phone.sql`).
+  - Müəllim şagird əlavə edərkən və redaktə edərkən **Nömrə** (`phone`) sahəsi əlavə edildi.
+  - **Siniflər** bölməsində istənilən sinfin üzərinə basdıqda həmin sinifdəki şagirdlərin siyahısı (Ad Soyad, Login, Nömrə) modalda açılır və şagirdi birbaşa həmin pəncərədən silmək mümkündür.
+  - Şagird profili (`/student/profile`) yalnız oxunaqlıdır — şagird özünə aid heç bir məlumatı dəyişə bilməz.

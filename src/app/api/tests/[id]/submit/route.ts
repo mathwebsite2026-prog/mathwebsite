@@ -65,7 +65,7 @@ export async function POST(
     const nowIso = new Date().toISOString()
 
     // Save attempt
-    await adminDb.from('test_attempts').upsert(
+    const { error: attemptErr } = await adminDb.from('test_attempts').upsert(
       {
         test_id: testId,
         student_id: user.id,
@@ -77,8 +77,15 @@ export async function POST(
       { onConflict: 'test_id,student_id' }
     )
 
+    if (attemptErr) {
+      return NextResponse.json(
+        { error: `Cəhd yadda saxlanılmadı: ${attemptErr.message}` },
+        { status: 500 }
+      )
+    }
+
     // Save to test_results so it appears in Nəticələr
-    await adminDb.from('test_results').upsert(
+    const { error: resultErr } = await adminDb.from('test_results').upsert(
       {
         test_id: testId,
         student_id: user.id,
@@ -89,6 +96,13 @@ export async function POST(
       },
       { onConflict: 'student_id,test_id' }
     )
+
+    if (resultErr) {
+      return NextResponse.json(
+        { error: `Nəticə yadda saxlanılmadı: ${resultErr.message}` },
+        { status: 500 }
+      )
+    }
 
     return NextResponse.json({
       score: totalScore,

@@ -12,6 +12,7 @@ export type Profile = {
   first_name: string
   last_name: string
   login: string
+  phone?: string | null
   role: UserRole
   class_id: string | null
   status: UserStatus

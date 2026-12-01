@@ -75,7 +75,6 @@ export function TestRunner({ test, pdfUrl, initialAttempt }: TestRunnerProps) {
   const handleSubmit = useCallback(
     async (auto = false) => {
       if (submitting || submitted) return
-      if (!auto && !confirm('Testi bitirmək istədiyinizə əminsiniz?')) return
 
       setSubmitting(true)
       setError('')
@@ -89,11 +88,15 @@ export function TestRunner({ test, pdfUrl, initialAttempt }: TestRunnerProps) {
         if (!res.ok) throw new Error(data.error || 'Xəta baş verdi')
         setResult(data)
         setSubmitted(true)
+        setSheetOpen(false)
         if (typeof window !== 'undefined') {
           localStorage.removeItem(storageKey)
         }
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Göndərmə xətası')
+        if (!auto) {
+          setSheetOpen(false)
+        }
       } finally {
         setSubmitting(false)
       }
@@ -332,7 +335,7 @@ export function TestRunner({ test, pdfUrl, initialAttempt }: TestRunnerProps) {
             </div>
             <div className="flex flex-wrap justify-center gap-3">
               <Link href="/student/tests">
-                <Button variant="secondary">Testlərə qayıt</Button>
+                <Button variant="secondary">Çıx</Button>
               </Link>
               <Link href="/student/results">
                 <Button>Nəticələrim</Button>

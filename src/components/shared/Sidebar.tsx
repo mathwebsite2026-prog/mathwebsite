@@ -347,6 +347,15 @@ export function Sidebar({ role, userName, userEmail }: SidebarProps) {
               </div>
             </div>
           )}
+          <Link
+            href="/"
+            className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium text-text-secondary hover:bg-gray-50 hover:text-primary transition-base"
+          >
+            <svg className="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
+            </svg>
+            Ana səhifə
+          </Link>
           <button
             type="button"
             onClick={handleLogout}
@@ -369,7 +378,19 @@ export function Sidebar({ role, userName, userEmail }: SidebarProps) {
           <BrandLogo role={role} />
         </Link>
 
-        <div className="relative flex-shrink-0" ref={accountRef}>
+        <div className="flex items-center gap-2 flex-shrink-0">
+          <Link
+            href="/"
+            aria-label="Ana səhifəyə qayıt"
+            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-white px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-primary hover:bg-gray-50 transition-colors"
+          >
+            <svg className="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
+            </svg>
+            <span className="hidden sm:inline">Ana səhifə</span>
+          </Link>
+
+          <div className="relative flex-shrink-0" ref={accountRef}>
           <button
             type="button"
             onClick={() => setAccountOpen((prev) => !prev)}
@@ -429,6 +450,17 @@ export function Sidebar({ role, userName, userEmail }: SidebarProps) {
                 {accountSettingsLabel}
               </Link>
 
+              <Link
+                href="/"
+                onClick={() => setAccountOpen(false)}
+                className="flex items-center gap-2.5 px-3.5 py-2.5 text-sm text-text-primary hover:bg-gray-50 transition-colors"
+              >
+                <svg className="w-4 h-4 text-text-secondary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
+                </svg>
+                Ana səhifə
+              </Link>
+
               <button
                 type="button"
                 onClick={handleLogout}
@@ -441,6 +473,7 @@ export function Sidebar({ role, userName, userEmail }: SidebarProps) {
               </button>
             </div>
           )}
+          </div>
         </div>
       </div>
 

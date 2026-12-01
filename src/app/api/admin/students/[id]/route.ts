@@ -6,6 +6,7 @@ import type { UserStatus } from '@/types/database'
 interface UpdateStudentBody {
   first_name?: string
   last_name?: string
+  phone?: string | null
   class_id?: string | null
   status?: UserStatus
   password?: string
@@ -36,6 +37,7 @@ export async function PATCH(
   const updates: {
     first_name?: string
     last_name?: string
+    phone?: string | null
     class_id?: string | null
     status?: UserStatus
   } = {}
@@ -58,6 +60,10 @@ export async function PATCH(
 
   if (body.class_id !== undefined) {
     updates.class_id = body.class_id || null
+  }
+
+  if (body.phone !== undefined) {
+    updates.phone = body.phone?.trim() || null
   }
 
   if (body.status !== undefined) {
