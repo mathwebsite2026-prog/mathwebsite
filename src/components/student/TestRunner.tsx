@@ -59,10 +59,9 @@ export function TestRunner({ test, pdfUrl, initialAttempt }: TestRunnerProps) {
   })
 
   const [remainingSeconds, setRemainingSeconds] = useState<number>(() => {
-    if (!initialAttempt?.started_at) return (test.duration_minutes || 60) * 60
+    if (!initialAttempt?.started_at) return 60 * 60
     const endMs =
-      new Date(initialAttempt.started_at).getTime() +
-      (test.duration_minutes || 60) * 60 * 1000
+      new Date(initialAttempt.started_at).getTime() + 60 * 60 * 1000
     return Math.max(0, Math.floor((endMs - Date.now()) / 1000))
   })
 
@@ -106,8 +105,7 @@ export function TestRunner({ test, pdfUrl, initialAttempt }: TestRunnerProps) {
 
   useEffect(() => {
     if (!startedAt || submitted) return
-    const endMs =
-      new Date(startedAt).getTime() + (test.duration_minutes || 60) * 60 * 1000
+    const endMs = new Date(startedAt).getTime() + 60 * 60 * 1000
 
     const interval = setInterval(() => {
       const diff = Math.max(0, Math.floor((endMs - Date.now()) / 1000))
@@ -119,12 +117,12 @@ export function TestRunner({ test, pdfUrl, initialAttempt }: TestRunnerProps) {
     }, 1000)
 
     return () => clearInterval(interval)
-  }, [startedAt, submitted, test.duration_minutes, handleSubmit])
+  }, [startedAt, submitted, handleSubmit])
 
   async function handleStart() {
     const nowIso = new Date().toISOString()
     setStartedAt(nowIso)
-    setRemainingSeconds((test.duration_minutes || 60) * 60)
+    setRemainingSeconds(60 * 60)
 
     const supabase = createClient()
     const {
@@ -350,8 +348,6 @@ export function TestRunner({ test, pdfUrl, initialAttempt }: TestRunnerProps) {
             <p className="mb-6 text-sm text-slate-600">
               Testdə <strong>{test.total_questions}</strong> sual (
               {test.closed_questions} qapalı, {test.open_questions} açıq) var.
-              Müddət: <strong>{test.duration_minutes} dəqiqə</strong>. Başla
-              düyməsini sıxdıqdan sonra geri sayım başlayacaq.
             </p>
             <Button onClick={handleStart} size="lg">
               Testə başla

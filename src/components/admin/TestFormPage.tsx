@@ -13,7 +13,6 @@ import {
 } from '@/components/admin/ContentFormFields'
 import type {
   Class,
-  ContentStatus,
   Subject,
   TestQuestion,
   TestWithClasses,
@@ -91,19 +90,10 @@ export function TestFormPage({
 
   const [showQuestionsPanel, setShowQuestionsPanel] = useState(true)
   const [activeMathQuestion, setActiveMathQuestion] = useState<number | null>(null)
-  const [startsAt, setStartsAt] = useState(
-    initialTest?.starts_at ? initialTest.starts_at.slice(0, 16) : ''
-  )
-  const [durationMinutes, setDurationMinutes] = useState(
-    initialTest?.duration_minutes || 60
-  )
   const [subjectId, setSubjectId] = useState(initialTest?.subject_id ?? '')
   const [topicId, setTopicId] = useState(initialTest?.topic_id ?? '')
   const [selectedClassIds, setSelectedClassIds] = useState<string[]>(
     initialTest?.test_classes.map((tc) => tc.class_id) ?? []
-  )
-  const [status, setStatus] = useState<ContentStatus>(
-    initialTest?.status ?? 'active'
   )
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState('')
@@ -222,14 +212,8 @@ export function TestFormPage({
         total_questions: totalQuestions,
         closed_questions: closedQuestions,
         open_questions: openQuestions,
-        starts_at: startsAt ? new Date(startsAt).toISOString() : null,
-        duration_minutes: Math.max(1, durationMinutes || 60),
         subject_id: subjectId || null,
         topic_id: topicId || null,
-        test_date: startsAt
-          ? startsAt.slice(0, 10)
-          : new Date().toISOString().slice(0, 10),
-        status,
       }
 
       let testId = initialTest?.id
@@ -538,46 +522,8 @@ export function TestFormPage({
           {/* Digər ayarlar */}
           <Card className="p-6 space-y-4">
             <h2 className="text-base font-semibold text-slate-900">
-              Vaxt, sinif və fənn ayarları
+              Sinif və fənn ayarları
             </h2>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700">
-                  Başlama tarixi və vaxtı
-                </label>
-                <Input
-                  type="datetime-local"
-                  value={startsAt}
-                  onChange={(e) => setStartsAt(e.target.value)}
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700">
-                  Müddət (dəqiqə)
-                </label>
-                <Input
-                  type="number"
-                  min={1}
-                  value={durationMinutes}
-                  onChange={(e) =>
-                    setDurationMinutes(parseInt(e.target.value, 10) || 60)
-                  }
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700">
-                  Status
-                </label>
-                <select
-                  value={status}
-                  onChange={(e) => setStatus(e.target.value as ContentStatus)}
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-indigo-500 focus:outline-none"
-                >
-                  <option value="active">Aktiv</option>
-                  <option value="inactive">Deaktiv</option>
-                </select>
-              </div>
-            </div>
 
             <SubjectTopicSelect
               subjects={subjects}

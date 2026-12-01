@@ -65,7 +65,6 @@ export function TestsManager({
   const [search, setSearch] = useState('')
   const [subjectFilter, setSubjectFilter] = useState('all')
   const [classFilter, setClassFilter] = useState('all')
-  const [statusFilter, setStatusFilter] = useState('all')
   const [error, setError] = useState('')
 
   // Create / Edit modal state
@@ -84,12 +83,9 @@ export function TestsManager({
   const [showQuestionsPanel, setShowQuestionsPanel] = useState(true)
   const [activeMathQuestion, setActiveMathQuestion] = useState<number | null>(null)
 
-  const [startsAt, setStartsAt] = useState('')
-  const [durationMinutes, setDurationMinutes] = useState(60)
   const [subjectId, setSubjectId] = useState('')
   const [topicId, setTopicId] = useState('')
   const [selectedClassIds, setSelectedClassIds] = useState<string[]>([])
-  const [status, setStatus] = useState<ContentStatus>('active')
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState('')
 
@@ -119,7 +115,6 @@ export function TestsManager({
       }
     }
     if (subjectFilter !== 'all' && t.subject_id !== subjectFilter) return false
-    if (statusFilter !== 'all' && t.status !== statusFilter) return false
     if (classFilter !== 'all') {
       if (classFilter === 'general') {
         if (t.test_classes.length > 0) return false
@@ -192,12 +187,9 @@ export function TestsManager({
     setQuestions(buildDefaultQuestions(25, 20))
     setShowQuestionsPanel(true)
     setActiveMathQuestion(null)
-    setStartsAt('')
-    setDurationMinutes(60)
     setSubjectId('')
     setTopicId('')
     setSelectedClassIds([])
-    setStatus('active')
     setFormError('')
     setFormOpen(true)
   }
@@ -214,12 +206,9 @@ export function TestsManager({
     setTotalQuestions(tot)
     setClosedQuestions(cls)
     setOpenQuestions(opn)
-    setStartsAt(test.starts_at ? test.starts_at.slice(0, 16) : '')
-    setDurationMinutes(test.duration_minutes || 60)
     setSubjectId(test.subject_id ?? '')
     setTopicId(test.topic_id ?? '')
     setSelectedClassIds(test.test_classes.map((tc) => tc.class_id))
-    setStatus(test.status)
     setFormError('')
     setActiveMathQuestion(null)
     setShowQuestionsPanel(true)
@@ -300,12 +289,8 @@ export function TestsManager({
         total_questions: totalQuestions,
         closed_questions: closedQuestions,
         open_questions: openQuestions,
-        starts_at: startsAt ? new Date(startsAt).toISOString() : null,
-        duration_minutes: Math.max(1, durationMinutes || 60),
         subject_id: subjectId || null,
         topic_id: topicId || null,
-        test_date: startsAt ? startsAt.slice(0, 10) : new Date().toISOString().slice(0, 10),
-        status,
       }
 
       let testId = editingTest?.id
@@ -446,15 +431,6 @@ export function TestsManager({
                 </option>
               ))}
             </select>
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-indigo-500 focus:outline-none"
-            >
-              <option value="all">Bütün statuslar</option>
-              <option value="active">Aktiv</option>
-              <option value="inactive">Deaktiv</option>
-            </select>
           </div>
         </Card>
 
@@ -475,9 +451,6 @@ export function TestsManager({
                     >
                       {test.title}
                     </Link>
-                    <Badge variant={test.status === 'active' ? 'success' : 'default'}>
-                      {test.status === 'active' ? 'Aktiv' : 'Deaktiv'}
-                    </Badge>
                   </div>
 
                   {test.description && (
@@ -491,14 +464,6 @@ export function TestsManager({
                       {test.total_questions} sual ({test.closed_questions} qapalı,{' '}
                       {test.open_questions} açıq)
                     </span>
-                    <span className="rounded-lg bg-slate-100 px-2 py-1">
-                      {test.duration_minutes} dəq
-                    </span>
-                    {test.starts_at && (
-                      <span className="rounded-lg bg-slate-100 px-2 py-1">
-                        {formatDate(test.starts_at)}
-                      </span>
-                    )}
                   </div>
 
                   <div className="mb-4 flex flex-wrap gap-1">
@@ -774,44 +739,6 @@ export function TestsManager({
           </div>
 
           {/* Digər ayarlar */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">
-                Başlama tarixi və vaxtı
-              </label>
-              <Input
-                type="datetime-local"
-                value={startsAt}
-                onChange={(e) => setStartsAt(e.target.value)}
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">
-                Müddət (dəqiqə)
-              </label>
-              <Input
-                type="number"
-                min={1}
-                value={durationMinutes}
-                onChange={(e) =>
-                  setDurationMinutes(parseInt(e.target.value, 10) || 60)
-                }
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">
-                Status
-              </label>
-              <select
-                value={status}
-                onChange={(e) => setStatus(e.target.value as ContentStatus)}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-indigo-500 focus:outline-none"
-              >
-                <option value="active">Aktiv</option>
-                <option value="inactive">Deaktiv</option>
-              </select>
-            </div>
-          </div>
 
           <SubjectTopicSelect
             subjects={subjects}

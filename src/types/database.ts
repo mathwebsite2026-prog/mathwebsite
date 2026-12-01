@@ -79,12 +79,8 @@ export type Test = {
   total_questions: number
   closed_questions: number
   open_questions: number
-  starts_at: string | null
-  duration_minutes: number
   subject_id: string | null
   topic_id: string | null
-  test_date: string | null
-  status: ContentStatus
   created_at: string
   updated_at: string
 }

@@ -119,12 +119,6 @@ export function ResultsManager({
 
   function handleTestSelect(nextTestId: string) {
     setTestId(nextTestId)
-    if (!editingResult && nextTestId) {
-      const selectedTest = testMap.get(nextTestId)
-      if (selectedTest?.test_date) {
-        setTestDate(selectedTest.test_date)
-      }
-    }
   }
 
   async function handleSave(e: React.FormEvent) {

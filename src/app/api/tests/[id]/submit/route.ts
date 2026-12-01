@@ -30,24 +30,37 @@ export async function POST(
       ? createSupabaseAdmin(supabaseUrl, serviceKey)
       : supabase
 
-    const [{ data: test }, { data: questions }] = await Promise.all([
-      adminDb.from('tests').select('*').eq('id', testId).single(),
-      adminDb
-        .from('test_questions')
-        .select('*')
-        .eq('test_id', testId)
-        .order('question_number', { ascending: true }),
-    ])
+    const [{ data: test, error: testErr }, { data: questions, error: questionsErr }] =
+      await Promise.all([
+        adminDb.from('tests').select('*').eq('id', testId).single(),
+        adminDb
+          .from('test_questions')
+          .select('*')
+          .eq('test_id', testId)
+          .order('question_number', { ascending: true }),
+      ])
 
-    if (!test || !questions) {
-      return NextResponse.json({ error: 'Test tapılmadı' }, { status: 404 })
+    if (testErr || !test) {
+      return NextResponse.json(
+        { error: testErr?.message ? `Test tapılmadı: ${testErr.message}` : 'Test tapılmadı' },
+        { status: 404 }
+      )
     }
+
+    if (questionsErr) {
+      return NextResponse.json(
+        { error: `Suallar yüklənmədi: ${questionsErr.message}` },
+        { status: 500 }
+      )
+    }
+
+    const questionList = questions ?? []
 
     let totalScore = 0
     let maxScore = 0
     let correctCount = 0
 
-    for (const q of questions) {
+    for (const q of questionList) {
       const pts = Number(q.points) || 0
       maxScore += pts
       const studentAns = answers[String(q.question_number)] ?? ''
@@ -92,7 +105,7 @@ export async function POST(
         score: totalScore,
         max_score: maxScore,
         test_date: nowIso.slice(0, 10),
-        note: `${correctCount}/${questions.length} düz cavab`,
+        note: `${correctCount}/${questionList.length} düz cavab`,
       },
       { onConflict: 'student_id,test_id' }
     )

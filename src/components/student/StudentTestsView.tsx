@@ -89,9 +89,7 @@ export function StudentTestsView({ tests, subjects }: StudentTestsViewProps) {
 
                 <div className="mt-4 pt-3 border-t border-border flex items-center justify-between">
                   <span className="text-xs text-text-secondary">
-                    {test.test_date
-                      ? formatDate(test.test_date)
-                      : formatDate(test.created_at)}
+                    {formatDate(test.created_at)}
                   </span>
                   <a
                     href={`/student/tests/${test.id}`}
