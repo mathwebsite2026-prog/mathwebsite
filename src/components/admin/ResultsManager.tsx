@@ -51,7 +51,6 @@ export function ResultsManager({
   const [studentId, setStudentId] = useState('')
   const [testId, setTestId] = useState('')
   const [score, setScore] = useState('')
-  const [maxScore, setMaxScore] = useState('100')
   const [testDate, setTestDate] = useState(todayISO())
   const [note, setNote] = useState('')
   const [saving, setSaving] = useState(false)
@@ -66,16 +65,13 @@ export function ResultsManager({
   const classMap = new Map(classes.map((c) => [c.id, c.name]))
   const testMap = new Map(tests.map((t) => [t.id, t]))
 
+  const MAX_SCORE = 100
   const numericScore = Number(score)
-  const numericMax = Number(maxScore)
   const livePercentage =
     score !== '' &&
-    maxScore !== '' &&
     !Number.isNaN(numericScore) &&
-    !Number.isNaN(numericMax) &&
-    numericMax > 0 &&
     numericScore >= 0
-      ? Math.round((numericScore / numericMax) * 1000) / 10
+      ? Math.round((numericScore / MAX_SCORE) * 1000) / 10
       : null
 
   const filtered = results.filter((r) => {
@@ -98,7 +94,6 @@ export function ResultsManager({
     setStudentId('')
     setTestId('')
     setScore('')
-    setMaxScore('100')
     setTestDate(todayISO())
     setNote('')
     setFormError('')
@@ -110,7 +105,6 @@ export function ResultsManager({
     setStudentId(result.student_id)
     setTestId(result.test_id)
     setScore(String(result.score))
-    setMaxScore(String(result.max_score))
     setTestDate(result.test_date)
     setNote(result.note ?? '')
     setFormError('')
@@ -140,16 +134,8 @@ export function ResultsManager({
       setFormError('Bal 0 və ya daha böyük ədəd olmalıdır.')
       return
     }
-    if (
-      maxScore === '' ||
-      Number.isNaN(numericMax) ||
-      numericMax <= 0
-    ) {
-      setFormError('Maksimum bal 0-dan böyük olmalıdır.')
-      return
-    }
-    if (numericScore > numericMax) {
-      setFormError('Bal maksimum baldan böyük ola bilməz.')
+    if (numericScore > MAX_SCORE) {
+      setFormError('Bal 100-dən böyük ola bilməz.')
       return
     }
     if (!testDate) {
@@ -166,7 +152,7 @@ export function ResultsManager({
         student_id: studentId,
         test_id: testId,
         score: numericScore,
-        max_score: numericMax,
+        max_score: MAX_SCORE,
         test_date: testDate,
         note: note.trim() || null,
       }
@@ -484,28 +470,17 @@ export function ResultsManager({
             </select>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <Input
-              label="Bal *"
-              type="number"
-              step="0.1"
-              min="0"
-              placeholder="Məs: 85"
-              value={score}
-              onChange={(e) => setScore(e.target.value)}
-              required
-            />
-            <Input
-              label="Maksimum bal *"
-              type="number"
-              step="0.1"
-              min="0.1"
-              placeholder="100"
-              value={maxScore}
-              onChange={(e) => setMaxScore(e.target.value)}
-              required
-            />
-          </div>
+          <Input
+            label="Bal (maksimum 100) *"
+            type="number"
+            step="0.1"
+            min="0"
+            max="100"
+            placeholder="Məs: 85"
+            value={score}
+            onChange={(e) => setScore(e.target.value)}
+            required
+          />
 
           {livePercentage !== null && (
             <div className="flex items-center justify-between px-3 py-2 bg-gray-50 border border-border rounded-lg text-sm">

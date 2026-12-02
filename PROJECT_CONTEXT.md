@@ -250,3 +250,5 @@
 - `src/components/home/LandingPage.tsx` — İstifadəçi daxil olduqda `router.prefetch(cabinetHref)` əlavə edildi; "Kabinetə gir" menyusu açılmamışdan əvvəl kabinet marşrutu arxa planda yüklənir və keçid gecikməsi aradan qaldırıldı.
 - `src/components/admin/SettingsManager.tsx` — Admin parametrləri səhifəsindən **Sistem və Platforma Statusu** bölməsi silindi.
 - `src/components/ui/Modal.tsx` və `src/components/admin/ClassesManager.tsx` — `Modal` komponentinə `xl`, `2xl`, `3xl` ölçü seçimləri əlavə edildi; sinfin üzərinə basıldıqda açılan şagirdlər siyahısı modalı `maxWidth="3xl"` ölçüsünə böyüdüldü və bütün cihaz ölçülərinə uyğunlaşdırıldı.
+
+- `src/components/admin/ResultsManager.tsx` — Nəticə əlavə etmə və redaktə modalında "Maksimum bal" sahəsi silindi; bütün test nəticələrində maksimum bal sabit olaraq `100` (`MAX_SCORE = 100`) götürülür.
