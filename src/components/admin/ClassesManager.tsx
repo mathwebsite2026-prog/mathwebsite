@@ -299,6 +299,12 @@ export function ClassesManager({ initialClasses }: ClassesManagerProps) {
         open={!!viewingClass}
         onClose={() => setViewingClassId(null)}
         title={viewingClass ? `${viewingClass.name} — Şagirdlər` : 'Şagirdlər'}
+        subtitle={
+          viewingClass
+            ? `Ümumi ${viewingClass.students.length} şagird`
+            : undefined
+        }
+        maxWidth="3xl"
       >
         {viewingClass && (
           <div className="space-y-3">

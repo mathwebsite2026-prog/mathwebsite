@@ -221,34 +221,6 @@ export function SettingsManager({ profile }: SettingsManagerProps) {
           </div>
         </form>
       </Card>
-
-      {/* Sistem məlumatı */}
-      <Card className="lg:col-span-2">
-        <CardHeader
-          title="Sistem və Platforma Statusu"
-          subtitle="Tətbiq konfiqurasiyası haqqında əsas məlumatlar"
-          action={
-            <div className="p-2 rounded-lg bg-success/10 text-success">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-          }
-        />
-
-        <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
-          <div className="p-3 rounded-lg border border-border bg-background">
-            <div className="text-text-secondary">Platforma</div>
-            <div className="font-medium text-text-primary mt-1">Next.js 14 + Supabase</div>
-          </div>
-          <div className="p-3 rounded-lg border border-border bg-background">
-            <div className="text-text-secondary">Autentifikasiya</div>
-            <div className="font-medium text-text-primary mt-1">Supabase Auth + RLS</div>
-          </div>
-          <div className="p-3 rounded-lg border border-border bg-background">
-            <div className="text-text-secondary">Fayl Saxlama</div>
-            <div className="font-medium text-text-primary mt-1">Supabase Storage (materials)</div>
-          </div>
-        </div>
-      </Card>
     </div>
   )
 }

@@ -240,3 +240,13 @@
 - `src/components/home/LandingPage.tsx` — Ana səhifə qara (`#0B0B0C` / `#141417`) və sarı (`yellow-400`) rəng palitrası ilə yenidən dizayn edildi.
 - Hero bölməsində incə riyazi tor (grid) fonu və qısa statistika zolağı (`14 il`, `98 bal`, `DİM & MHM`) əlavə edildi; mövcud düymələrin yeri və funksionallığı qorundu.
 - Səhifənin altında 4 sütunlu geniş **Footer** bölməsi (brend məlumatı, sürətli keçidlər, tədris istiqamətləri, WhatsApp/Instagram/ünvan əlaqə məlumatları) əlavə edildi.
+
+
+---
+
+### Mərhələ 16 — Kabinetə Keçid Sürətləndirilməsi, Parametrlər və Sinif Modalı (02.12.2026)
+
+**Görülən işlər:**
+- `src/components/home/LandingPage.tsx` — İstifadəçi daxil olduqda `router.prefetch(cabinetHref)` əlavə edildi; "Kabinetə gir" menyusu açılmamışdan əvvəl kabinet marşrutu arxa planda yüklənir və keçid gecikməsi aradan qaldırıldı.
+- `src/components/admin/SettingsManager.tsx` — Admin parametrləri səhifəsindən **Sistem və Platforma Statusu** bölməsi silindi.
+- `src/components/ui/Modal.tsx` və `src/components/admin/ClassesManager.tsx` — `Modal` komponentinə `xl`, `2xl`, `3xl` ölçü seçimləri əlavə edildi; sinfin üzərinə basıldıqda açılan şagirdlər siyahısı modalı `maxWidth="3xl"` ölçüsünə böyüdüldü və bütün cihaz ölçülərinə uyğunlaşdırıldı.

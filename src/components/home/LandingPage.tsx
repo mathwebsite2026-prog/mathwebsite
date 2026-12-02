@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import NextImage from 'next/image'
 import { useRouter } from 'next/navigation'
@@ -171,6 +171,12 @@ export function LandingPage({
     : ''
   const cabinetHref =
     user?.role === 'admin' ? '/admin/dashboard' : '/student/dashboard'
+
+  useEffect(() => {
+    if (user) {
+      router.prefetch(cabinetHref)
+    }
+  }, [user, cabinetHref, router])
 
   async function handleLogout() {
     const supabase = createClient()
