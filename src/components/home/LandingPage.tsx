@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
+import NextImage from 'next/image'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import {
@@ -16,8 +16,10 @@ import {
   Instagram,
   Layers,
   LogIn,
+  MapPin,
   Menu,
   MessageCircle,
+  Phone,
   School,
   Sparkles,
   Target,
@@ -44,7 +46,7 @@ const TEACHER_HIGHLIGHTS = [
     description: 'Peşəkar riyaziyyat müəllimi',
   },
   {
-    icon: ClockIconPlaceholder,
+    icon: GraduationCap,
     title: '14 illik pedaqoji təcrübə',
     description: 'Uzunmüddətli və sistemli tədris təcrübəsi',
   },
@@ -69,10 +71,6 @@ const TEACHER_HIGHLIGHTS = [
     description: 'Qəbul imtahanı standartlarına tam uyğun tədris',
   },
 ]
-
-function ClockIconPlaceholder(props: { className?: string }) {
-  return <GraduationCap className={props.className} />
-}
 
 const TEACHING_DIRECTIONS = [
   {
@@ -158,7 +156,11 @@ interface LandingUser {
   role: 'admin' | 'student'
 }
 
-export function LandingPage({ initialUser = null }: { initialUser?: LandingUser | null }) {
+export function LandingPage({
+  initialUser = null,
+}: {
+  initialUser?: LandingUser | null
+}) {
   const router = useRouter()
   const [user, setUser] = useState<LandingUser | null>(initialUser)
   const [accountMenuOpen, setAccountMenuOpen] = useState(false)
@@ -179,36 +181,36 @@ export function LandingPage({ initialUser = null }: { initialUser?: LandingUser 
   }
 
   return (
-    <div className="min-h-screen bg-background text-text-primary">
+    <div className="min-h-screen bg-[#0B0B0C] text-zinc-100">
       {/* Header / Navbar */}
-      <header className="sticky top-0 z-40 border-b border-border bg-white/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+      <header className="sticky top-0 z-40 border-b border-zinc-800/90 bg-[#0B0B0C]/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
           <a href="#ana-sehife" className="flex items-center gap-3">
-            <Image
+            <NextImage
               src="/logo.jpg"
               alt="MathEdu loqosu"
               width={40}
               height={40}
               priority
-              className="h-10 w-10 rounded-md border border-border object-cover"
+              className="h-10 w-10 rounded-md border border-yellow-400/40 object-cover"
             />
             <div className="leading-tight">
-              <span className="block text-base font-bold text-text-primary">
-                MathEdu
+              <span className="block text-base font-bold tracking-tight text-white">
+                Math<span className="text-yellow-400">Edu</span>
               </span>
-              <span className="block text-xs text-text-secondary">
+              <span className="block text-xs text-zinc-400">
                 Zeynəb Əliyeva
               </span>
             </div>
           </a>
 
           {/* Desktop Nav */}
-          <nav className="hidden items-center gap-6 md:flex">
+          <nav className="hidden items-center gap-7 md:flex">
             {NAV_LINKS.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
-                className="text-sm font-medium text-text-secondary transition-colors hover:text-primary"
+                className="text-sm font-medium text-zinc-400 transition-colors hover:text-yellow-400"
               >
                 {item.label}
               </a>
@@ -218,24 +220,24 @@ export function LandingPage({ initialUser = null }: { initialUser?: LandingUser 
                 <button
                   type="button"
                   onClick={() => setAccountMenuOpen((prev) => !prev)}
-                  className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-sm font-bold text-white shadow-sm transition-transform hover:scale-105"
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-yellow-400 text-sm font-bold text-zinc-950 shadow-sm transition-transform hover:scale-105"
                   aria-label="Hesab menyusu"
                 >
                   {initials}
                 </button>
                 {accountMenuOpen && (
-                  <div className="absolute right-0 mt-2 w-48 rounded-xl border border-border bg-white p-1.5 shadow-lg z-50">
+                  <div className="absolute right-0 z-50 mt-2 w-48 rounded-xl border border-zinc-800 bg-[#141417] p-1.5 shadow-xl">
                     <Link
                       href={cabinetHref}
                       onClick={() => setAccountMenuOpen(false)}
-                      className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-text-primary hover:bg-slate-100"
+                      className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-zinc-100 hover:bg-zinc-800"
                     >
                       Kabinetə gir
                     </Link>
                     <button
                       type="button"
                       onClick={handleLogout}
-                      className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-red-600 hover:bg-red-50"
+                      className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-red-400 hover:bg-red-950/50"
                     >
                       Çıxış
                     </button>
@@ -245,7 +247,7 @@ export function LandingPage({ initialUser = null }: { initialUser?: LandingUser 
             ) : (
               <Link
                 href="/login"
-                className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-hover"
+                className="inline-flex items-center gap-2 rounded-md bg-yellow-400 px-4 py-2 text-sm font-semibold text-zinc-950 transition-colors hover:bg-yellow-300"
               >
                 <LogIn className="h-4 w-4" />
                 Giriş
@@ -260,24 +262,24 @@ export function LandingPage({ initialUser = null }: { initialUser?: LandingUser 
                 <button
                   type="button"
                   onClick={() => setAccountMenuOpen((prev) => !prev)}
-                  className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-xs font-bold text-white shadow-sm"
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-yellow-400 text-xs font-bold text-zinc-950 shadow-sm"
                   aria-label="Hesab menyusu"
                 >
                   {initials}
                 </button>
                 {accountMenuOpen && (
-                  <div className="absolute right-0 mt-2 w-44 rounded-xl border border-border bg-white p-1.5 shadow-lg z-50">
+                  <div className="absolute right-0 z-50 mt-2 w-44 rounded-xl border border-zinc-800 bg-[#141417] p-1.5 shadow-xl">
                     <Link
                       href={cabinetHref}
                       onClick={() => setAccountMenuOpen(false)}
-                      className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-text-primary hover:bg-slate-100"
+                      className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-zinc-100 hover:bg-zinc-800"
                     >
                       Kabinetə gir
                     </Link>
                     <button
                       type="button"
                       onClick={handleLogout}
-                      className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-red-600 hover:bg-red-50"
+                      className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-red-400 hover:bg-red-950/50"
                     >
                       Çıxış
                     </button>
@@ -287,7 +289,7 @@ export function LandingPage({ initialUser = null }: { initialUser?: LandingUser 
             ) : (
               <Link
                 href="/login"
-                className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-white"
+                className="inline-flex items-center gap-1.5 rounded-md bg-yellow-400 px-3 py-1.5 text-sm font-semibold text-zinc-950"
               >
                 <LogIn className="h-4 w-4" />
                 Giriş
@@ -297,7 +299,7 @@ export function LandingPage({ initialUser = null }: { initialUser?: LandingUser 
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label="Menyunu aç"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-white text-text-primary hover:bg-background"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-zinc-800 bg-[#141417] text-zinc-200 hover:border-yellow-400/50"
             >
               {mobileMenuOpen ? (
                 <X className="h-5 w-5" />
@@ -310,14 +312,14 @@ export function LandingPage({ initialUser = null }: { initialUser?: LandingUser 
 
         {/* Mobile Nav Dropdown */}
         {mobileMenuOpen && (
-          <nav className="border-t border-border bg-white px-4 py-3 md:hidden">
-            <div className="flex flex-col gap-2">
+          <nav className="border-t border-zinc-800 bg-[#111114] px-4 py-3 md:hidden">
+            <div className="flex flex-col gap-1.5">
               {NAV_LINKS.map((item) => (
                 <a
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-md px-3 py-2 text-sm font-medium text-text-secondary hover:bg-background hover:text-primary"
+                  className="rounded-md px-3 py-2 text-sm font-medium text-zinc-300 hover:bg-zinc-800 hover:text-yellow-400"
                 >
                   {item.label}
                 </a>
@@ -331,20 +333,21 @@ export function LandingPage({ initialUser = null }: { initialUser?: LandingUser 
         {/* Hero Section */}
         <section
           id="ana-sehife"
-          className="border-b border-border bg-white py-12 sm:py-16 lg:py-20"
+          className="relative overflow-hidden border-b border-zinc-800 bg-[#0B0B0C] bg-[linear-gradient(to_right,#ffffff06_1px,transparent_1px),linear-gradient(to_bottom,#ffffff06_1px,transparent_1px)] bg-[size:36px_36px] py-14 sm:py-20 lg:py-24"
         >
-          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12">
+          <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              <div className="mb-4 inline-flex items-center gap-2 rounded-md border border-border bg-background px-3 py-1 text-xs font-medium text-text-secondary">
-                <Calculator className="h-3.5 w-3.5 text-primary" />
+              <div className="mb-5 inline-flex items-center gap-2 rounded-md border border-yellow-400/30 bg-yellow-400/10 px-3 py-1.5 text-xs font-medium text-yellow-300">
+                <Calculator className="h-3.5 w-3.5 text-yellow-400" />
                 Zeynəb Əliyeva • Riyaziyyat müəllimi
               </div>
 
-              <h1 className="text-3xl font-bold tracking-tight text-text-primary sm:text-4xl lg:text-5xl">
-                Riyaziyyatı anla, gələcəyini qur!
+              <h1 className="text-3xl font-bold tracking-tight text-white sm:text-5xl lg:text-[3.25rem] lg:leading-[1.12]">
+                Riyaziyyatı anla,{' '}
+                <span className="text-yellow-400">gələcəyini qur!</span>
               </h1>
 
-              <p className="mt-4 max-w-2xl text-base leading-relaxed text-text-secondary sm:text-lg">
+              <p className="mt-5 max-w-2xl text-base leading-relaxed text-zinc-400 sm:text-lg">
                 Peşəkar tədris, sistemli hazırlıq və fərdi yanaşma ilə
                 riyaziyyatda uğura doğru.
               </p>
@@ -354,29 +357,59 @@ export function LandingPage({ initialUser = null }: { initialUser?: LandingUser 
                   href={WHATSAPP_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-hover"
+                  className="inline-flex items-center justify-center gap-2 rounded-md bg-yellow-400 px-6 py-3 text-sm font-semibold text-zinc-950 transition-colors hover:bg-yellow-300"
                 >
                   <MessageCircle className="h-4 w-4" />
                   Dərslərə qoşul
                 </a>
               </div>
+
+              {/* Compact Stats Strip */}
+              <div className="mt-10 grid max-w-lg grid-cols-3 gap-4 border-t border-zinc-800/90 pt-6">
+                <div>
+                  <span className="block text-xl font-bold text-yellow-400 sm:text-2xl">
+                    14 il
+                  </span>
+                  <span className="text-xs text-zinc-400">
+                    Pedaqoji təcrübə
+                  </span>
+                </div>
+                <div>
+                  <span className="block text-xl font-bold text-white sm:text-2xl">
+                    98 bal
+                  </span>
+                  <span className="text-xs text-zinc-400">
+                    Sertifikasiya nəticəsi
+                  </span>
+                </div>
+                <div>
+                  <span className="block text-xl font-bold text-white sm:text-2xl">
+                    DİM & MHM
+                  </span>
+                  <span className="text-xs text-zinc-400">
+                    Tam proqram hazırlığı
+                  </span>
+                </div>
+              </div>
             </div>
 
             <div className="lg:col-span-5">
-              <div className="mx-auto max-w-sm rounded-lg border border-border bg-background p-4">
-                <Image
+              <div className="mx-auto max-w-sm rounded-xl border border-zinc-800 bg-[#141417] p-4 shadow-2xl">
+                <NextImage
                   src="/logo.jpg"
                   alt="MathEdu — Riyaziyyatı anla, gələcəyini qur"
                   width={384}
                   height={384}
                   priority
-                  className="w-full rounded-md border border-border object-cover"
+                  className="w-full rounded-lg border border-zinc-800 object-cover"
                 />
-                <div className="mt-3 flex items-center justify-between border-t border-border pt-3 text-xs text-text-secondary">
-                  <span className="font-medium text-text-primary">
-                    MathEdu Platforması
+                <div className="mt-3.5 flex items-center justify-between border-t border-zinc-800 pt-3 text-xs text-zinc-400">
+                  <span className="font-semibold text-white">
+                    Math<span className="text-yellow-400">Edu</span> Platforması
                   </span>
-                  <span>14 illik təcrübə</span>
+                  <span className="rounded bg-yellow-400/10 px-2 py-0.5 font-medium text-yellow-400">
+                    14 illik təcrübə
+                  </span>
                 </div>
               </div>
             </div>
@@ -384,13 +417,16 @@ export function LandingPage({ initialUser = null }: { initialUser?: LandingUser 
         </section>
 
         {/* Teacher Section */}
-        <section id="muellim" className="py-12 sm:py-16">
+        <section id="muellim" className="bg-[#101012] py-14 sm:py-20">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <div className="max-w-3xl">
-              <h2 className="text-2xl font-bold text-text-primary sm:text-3xl">
+              <span className="text-xs font-semibold uppercase tracking-wider text-yellow-400">
+                Pedaqoji fəaliyyət
+              </span>
+              <h2 className="mt-2 text-2xl font-bold text-white sm:text-3xl">
                 Müəlliminizlə tanış olun
               </h2>
-              <p className="mt-4 text-sm leading-relaxed text-text-secondary sm:text-base">
+              <p className="mt-4 border-l-2 border-yellow-400 pl-4 text-sm leading-relaxed text-zinc-300 sm:text-base">
                 &ldquo;14 illik pedaqoji fəaliyyətim ərzində əsas məqsədim
                 şagirdlərə riyaziyyatı sadəcə öyrətmək deyil, mövzuları dərindən
                 anlamağı, məntiqi düşünməyi və müstəqil şəkildə məsələləri həll
@@ -398,21 +434,21 @@ export function LandingPage({ initialUser = null }: { initialUser?: LandingUser 
               </p>
             </div>
 
-            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {TEACHER_HIGHLIGHTS.map((item) => {
                 const Icon = item.icon
                 return (
                   <div
                     key={item.title}
-                    className="rounded-lg border border-border bg-white p-5"
+                    className="rounded-xl border border-zinc-800 bg-[#161619] p-5 transition-colors hover:border-yellow-400/40"
                   >
-                    <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-md border border-border bg-background text-primary">
+                    <div className="mb-3.5 inline-flex h-10 w-10 items-center justify-center rounded-lg border border-yellow-400/20 bg-yellow-400/10 text-yellow-400">
                       <Icon className="h-5 w-5" />
                     </div>
-                    <h3 className="text-base font-semibold text-text-primary">
+                    <h3 className="text-base font-semibold text-white">
                       {item.title}
                     </h3>
-                    <p className="mt-1 text-sm text-text-secondary">
+                    <p className="mt-1.5 text-sm text-zinc-400">
                       {item.description}
                     </p>
                   </div>
@@ -425,34 +461,37 @@ export function LandingPage({ initialUser = null }: { initialUser?: LandingUser 
         {/* Teaching Directions */}
         <section
           id="istiqametler"
-          className="border-y border-border bg-white py-12 sm:py-16"
+          className="border-y border-zinc-800 bg-[#0B0B0C] py-14 sm:py-20"
         >
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <div className="max-w-2xl">
-              <h2 className="text-2xl font-bold text-text-primary sm:text-3xl">
+              <span className="text-xs font-semibold uppercase tracking-wider text-yellow-400">
+                Proqramlar
+              </span>
+              <h2 className="mt-2 text-2xl font-bold text-white sm:text-3xl">
                 Tədris istiqamətləri
               </h2>
-              <p className="mt-2 text-sm text-text-secondary sm:text-base">
+              <p className="mt-2 text-sm text-zinc-400 sm:text-base">
                 Hər bir şagirdin səviyyəsinə və məqsədinə uyğun strukturlaşdırılmış
                 tədris proqramları.
               </p>
             </div>
 
-            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {TEACHING_DIRECTIONS.map((dir) => {
                 const Icon = dir.icon
                 return (
                   <div
                     key={dir.title}
-                    className="rounded-lg border border-border bg-background p-5"
+                    className="rounded-xl border border-zinc-800 bg-[#141417] p-5 transition-colors hover:border-yellow-400/40"
                   >
-                    <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-md border border-border bg-white text-primary">
+                    <div className="mb-3.5 inline-flex h-10 w-10 items-center justify-center rounded-lg border border-zinc-700 bg-[#1C1C21] text-yellow-400">
                       <Icon className="h-5 w-5" />
                     </div>
-                    <h3 className="text-base font-semibold text-text-primary">
+                    <h3 className="text-base font-semibold text-white">
                       {dir.title}
                     </h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-text-secondary">
+                    <p className="mt-1.5 text-sm leading-relaxed text-zinc-400">
                       {dir.description}
                     </p>
                   </div>
@@ -463,28 +502,31 @@ export function LandingPage({ initialUser = null }: { initialUser?: LandingUser 
         </section>
 
         {/* Math World Section */}
-        <section id="riyaziyyat-dunyasi" className="py-12 sm:py-16">
+        <section id="riyaziyyat-dunyasi" className="bg-[#101012] py-14 sm:py-20">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <div className="max-w-2xl">
-              <h2 className="text-2xl font-bold text-text-primary sm:text-3xl">
+              <span className="text-xs font-semibold uppercase tracking-wider text-yellow-400">
+                Elm və Məntiq
+              </span>
+              <h2 className="mt-2 text-2xl font-bold text-white sm:text-3xl">
                 Riyaziyyat dünyası
               </h2>
-              <p className="mt-2 text-sm text-text-secondary sm:text-base">
+              <p className="mt-2 text-sm text-zinc-400 sm:text-base">
                 Məşhur fikirlər, maraqlı faktlar və əsas riyazi düsturlar.
               </p>
             </div>
 
             {/* Quotes */}
-            <div className="mt-8 grid gap-4 md:grid-cols-3">
+            <div className="mt-10 grid gap-4 md:grid-cols-3">
               {QUOTES.map((q) => (
                 <div
                   key={q.author}
-                  className="flex flex-col justify-between rounded-lg border border-border bg-white p-5"
+                  className="flex flex-col justify-between rounded-xl border border-zinc-800 bg-[#161619] p-5"
                 >
-                  <p className="text-sm italic leading-relaxed text-text-primary">
+                  <p className="text-sm italic leading-relaxed text-zinc-200">
                     &ldquo;{q.text}&rdquo;
                   </p>
-                  <p className="mt-3 text-xs font-semibold text-primary">
+                  <p className="mt-4 text-xs font-semibold text-yellow-400">
                     — {q.author}
                   </p>
                 </div>
@@ -493,16 +535,16 @@ export function LandingPage({ initialUser = null }: { initialUser?: LandingUser 
 
             {/* Science & Tech + Facts */}
             <div className="mt-6 grid gap-4 lg:grid-cols-2">
-              <div className="rounded-lg border border-border bg-white p-5">
+              <div className="rounded-xl border border-zinc-800 bg-[#161619] p-5">
                 <div className="mb-3 flex items-center gap-2.5">
-                  <div className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-background text-primary">
+                  <div className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-yellow-400/20 bg-yellow-400/10 text-yellow-400">
                     <Compass className="h-4 w-4" />
                   </div>
-                  <h3 className="text-base font-semibold text-text-primary">
+                  <h3 className="text-base font-semibold text-white">
                     Riyaziyyatın elm və texnologiyadakı rolu
                   </h3>
                 </div>
-                <p className="text-sm leading-relaxed text-text-secondary">
+                <p className="text-sm leading-relaxed text-zinc-400">
                   Müasir proqramlaşdırma, süni intellekt, mühəndislik, maliyyə və
                   təbiət elmlərinin əsasında riyazi modellər dayanır. Riyaziyyat
                   insana yalnız hesablamağı deyil, həm də məntiqli qərar verməyi
@@ -510,19 +552,19 @@ export function LandingPage({ initialUser = null }: { initialUser?: LandingUser 
                 </p>
               </div>
 
-              <div className="rounded-lg border border-border bg-white p-5">
+              <div className="rounded-xl border border-zinc-800 bg-[#161619] p-5">
                 <div className="mb-3 flex items-center gap-2.5">
-                  <div className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-background text-primary">
+                  <div className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-yellow-400/20 bg-yellow-400/10 text-yellow-400">
                     <Sparkles className="h-4 w-4" />
                   </div>
-                  <h3 className="text-base font-semibold text-text-primary">
+                  <h3 className="text-base font-semibold text-white">
                     Maraqlı riyazi faktlar
                   </h3>
                 </div>
-                <ul className="space-y-2 text-sm text-text-secondary">
+                <ul className="space-y-2.5 text-sm text-zinc-400">
                   {MATH_FACTS.map((fact) => (
-                    <li key={fact} className="flex items-start gap-2">
-                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-sm bg-primary" />
+                    <li key={fact} className="flex items-start gap-2.5">
+                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-sm bg-yellow-400" />
                       <span>{fact}</span>
                     </li>
                   ))}
@@ -535,15 +577,15 @@ export function LandingPage({ initialUser = null }: { initialUser?: LandingUser 
               {FORMULAS.map((item) => (
                 <div
                   key={item.name}
-                  className="rounded-lg border border-border bg-white p-5"
+                  className="rounded-xl border border-zinc-800 bg-[#161619] p-5"
                 >
-                  <span className="text-xs font-medium text-text-secondary">
+                  <span className="text-xs font-medium text-zinc-400">
                     {item.name}
                   </span>
-                  <div className="mt-1.5 rounded-md border border-border bg-background px-3 py-2 font-mono text-base font-bold text-primary">
+                  <div className="mt-2 rounded-lg border border-zinc-800 bg-[#0B0B0C] px-3.5 py-2.5 font-mono text-base font-bold text-yellow-400">
                     {item.formula}
                   </div>
-                  <p className="mt-2 text-xs leading-relaxed text-text-secondary">
+                  <p className="mt-2.5 text-xs leading-relaxed text-zinc-400">
                     {item.note}
                   </p>
                 </div>
@@ -553,13 +595,16 @@ export function LandingPage({ initialUser = null }: { initialUser?: LandingUser 
         </section>
 
         {/* Contact & Portal Access Section */}
-        <section id="elaqe" className="py-12 sm:py-16">
+        <section
+          id="elaqe"
+          className="border-t border-zinc-800 bg-[#0B0B0C] py-14 sm:py-20"
+        >
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <div className="grid gap-6 lg:grid-cols-2">
               {/* Contact Card */}
-              <div className="rounded-lg border border-border bg-white p-6">
-                <h2 className="text-2xl font-bold text-text-primary">Əlaqə</h2>
-                <p className="mt-2 text-sm text-text-secondary">
+              <div className="rounded-xl border border-zinc-800 bg-[#141417] p-6">
+                <h2 className="text-2xl font-bold text-white">Əlaqə</h2>
+                <p className="mt-2 text-sm text-zinc-400">
                   Dərslər, qeydiyyat və ətraflı məlumat üçün birbaşa əlaqə
                   saxlaya bilərsiniz.
                 </p>
@@ -569,22 +614,22 @@ export function LandingPage({ initialUser = null }: { initialUser?: LandingUser 
                     href={WHATSAPP_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-between rounded-md border border-border bg-background p-4 transition-colors hover:border-primary"
+                    className="flex items-center justify-between rounded-lg border border-zinc-800 bg-[#0B0B0C] p-4 transition-colors hover:border-yellow-400/50"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="inline-flex h-10 w-10 items-center justify-center rounded-md bg-success/10 text-success">
+                      <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-400">
                         <MessageCircle className="h-5 w-5" />
                       </div>
                       <div>
-                        <span className="block text-xs text-text-secondary">
+                        <span className="block text-xs text-zinc-400">
                           WhatsApp
                         </span>
-                        <span className="text-sm font-semibold text-text-primary">
+                        <span className="text-sm font-semibold text-white">
                           +994 51 568 83 88
                         </span>
                       </div>
                     </div>
-                    <span className="text-xs font-medium text-primary">
+                    <span className="text-xs font-semibold text-yellow-400">
                       Yaz →
                     </span>
                   </a>
@@ -593,22 +638,22 @@ export function LandingPage({ initialUser = null }: { initialUser?: LandingUser 
                     href={INSTAGRAM_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-between rounded-md border border-border bg-background p-4 transition-colors hover:border-primary"
+                    className="flex items-center justify-between rounded-lg border border-zinc-800 bg-[#0B0B0C] p-4 transition-colors hover:border-yellow-400/50"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="inline-flex h-10 w-10 items-center justify-center rounded-md bg-primary-light/60 text-primary">
+                      <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-yellow-400/15 text-yellow-400">
                         <Instagram className="h-5 w-5" />
                       </div>
                       <div>
-                        <span className="block text-xs text-text-secondary">
+                        <span className="block text-xs text-zinc-400">
                           Instagram
                         </span>
-                        <span className="text-sm font-semibold text-text-primary">
+                        <span className="text-sm font-semibold text-white">
                           @zeyneb.riyaziyyat
                         </span>
                       </div>
                     </div>
-                    <span className="text-xs font-medium text-primary">
+                    <span className="text-xs font-semibold text-yellow-400">
                       Keçid →
                     </span>
                   </a>
@@ -616,15 +661,15 @@ export function LandingPage({ initialUser = null }: { initialUser?: LandingUser 
               </div>
 
               {/* Login Portal Card */}
-              <div className="flex flex-col justify-between rounded-lg border border-border bg-white p-6">
+              <div className="flex flex-col justify-between rounded-xl border border-zinc-800 bg-[#141417] p-6">
                 <div>
-                  <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-md border border-border bg-background text-primary">
+                  <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-lg border border-yellow-400/25 bg-yellow-400/10 text-yellow-400">
                     <LogIn className="h-5 w-5" />
                   </div>
-                  <h2 className="text-2xl font-bold text-text-primary">
+                  <h2 className="text-2xl font-bold text-white">
                     Platformaya giriş
                   </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-text-secondary">
+                  <p className="mt-2 text-sm leading-relaxed text-zinc-400">
                     Mövcud şagird və ya admin hesabınızla daxil olaraq video
                     dərslərə, materiallara, testlərə və nəticələrə baxa
                     bilərsiniz.
@@ -634,7 +679,7 @@ export function LandingPage({ initialUser = null }: { initialUser?: LandingUser 
                 <div className="mt-6">
                   <Link
                     href="/login"
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-primary px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-hover sm:w-auto"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-yellow-400 px-5 py-3 text-sm font-semibold text-zinc-950 transition-colors hover:bg-yellow-300 sm:w-auto"
                   >
                     <LogIn className="h-4 w-4" />
                     Kabinetə daxil ol
@@ -647,19 +692,134 @@ export function LandingPage({ initialUser = null }: { initialUser?: LandingUser 
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-border bg-white py-6">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 text-xs text-text-secondary sm:flex-row sm:px-6">
-          <span>
-            © {new Date().getFullYear()} MathEdu — Zeynəb Əliyeva. Bütün
-            hüquqlar qorunur.
-          </span>
-          <div className="flex items-center gap-4">
-            <a href="#ana-sehife" className="hover:text-primary">
-              Ana səhifə
-            </a>
-            <Link href="/login" className="hover:text-primary">
-              Giriş
-            </Link>
+      <footer className="border-t border-zinc-800 bg-[#070708] text-zinc-400">
+        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            {/* Brand */}
+            <div>
+              <a href="#ana-sehife" className="flex items-center gap-3">
+                <NextImage
+                  src="/logo.jpg"
+                  alt="MathEdu loqosu"
+                  width={36}
+                  height={36}
+                  className="h-9 w-9 rounded-md border border-yellow-400/40 object-cover"
+                />
+                <div className="leading-tight">
+                  <span className="block text-base font-bold text-white">
+                    Math<span className="text-yellow-400">Edu</span>
+                  </span>
+                  <span className="block text-xs text-zinc-500">
+                    Zeynəb Əliyeva
+                  </span>
+                </div>
+              </a>
+              <p className="mt-4 text-xs leading-relaxed text-zinc-400">
+                14 illik pedaqoji təcrübə ilə məktəb proqramı, abituriyent,
+                DİM və MHM istiqamətləri üzrə peşəkar riyaziyyat hazırlığı.
+              </p>
+            </div>
+
+            {/* Navigation */}
+            <div>
+              <h3 className="text-sm font-semibold text-white">Keçidlər</h3>
+              <ul className="mt-3 space-y-2 text-xs">
+                <li>
+                  <a
+                    href="#ana-sehife"
+                    className="transition-colors hover:text-yellow-400"
+                  >
+                    Ana səhifə
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#muellim"
+                    className="transition-colors hover:text-yellow-400"
+                  >
+                    Müəllim haqqında
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#istiqametler"
+                    className="transition-colors hover:text-yellow-400"
+                  >
+                    Tədris istiqamətləri
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#riyaziyyat-dunyasi"
+                    className="transition-colors hover:text-yellow-400"
+                  >
+                    Riyaziyyat dünyası
+                  </a>
+                </li>
+                <li>
+                  <Link
+                    href="/login"
+                    className="transition-colors hover:text-yellow-400"
+                  >
+                    Kabinetə giriş
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            {/* Directions */}
+            <div>
+              <h3 className="text-sm font-semibold text-white">
+                Tədris istiqamətləri
+              </h3>
+              <ul className="mt-3 space-y-2 text-xs">
+                <li>Məktəb proqramı (5–11-ci siniflər)</li>
+                <li>Abituriyent hazırlığı</li>
+                <li>DİM imtahanlarına hazırlıq</li>
+                <li>MHM hazırlığı və sınaqlar</li>
+              </ul>
+            </div>
+
+            {/* Contact Info */}
+            <div>
+              <h3 className="text-sm font-semibold text-white">Əlaqə</h3>
+              <ul className="mt-3 space-y-2.5 text-xs">
+                <li>
+                  <a
+                    href={WHATSAPP_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 transition-colors hover:text-yellow-400"
+                  >
+                    <Phone className="h-3.5 w-3.5 text-yellow-400" />
+                    +994 51 568 83 88
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={INSTAGRAM_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 transition-colors hover:text-yellow-400"
+                  >
+                    <Instagram className="h-3.5 w-3.5 text-yellow-400" />
+                    @zeyneb.riyaziyyat
+                  </a>
+                </li>
+                <li className="flex items-start gap-2">
+                  <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-yellow-400" />
+                  <span>Masazır qəsəbəsi, 6 saylı tam orta məktəb</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-zinc-800/80 pt-6 text-xs text-zinc-500 sm:flex-row">
+            <span>
+              © {new Date().getFullYear()} MathEdu — Zeynəb Əliyeva. Bütün
+              hüquqlar qorunur.
+            </span>
+            <span>Riyaziyyat Tədris Platforması</span>
           </div>
         </div>
       </footer>

@@ -230,3 +230,13 @@
 
 **Görülən işlər:**
 - `supabase/migrations/008_grant_tests_permissions.sql` — Şagird testi yazıb bitirdikdə (`/api/tests/[id]/submit`) yaranan `Test tapılmadı: permission denied for table tests` xətasını aradan qaldırmaq üçün `public.tests`, `public.test_questions`, `public.test_attempts` və `public.test_results` cədvəllərinə `authenticated` və `service_role` rolları üçün SQL `GRANT` icazələri əlavə edildi.
+
+
+---
+
+### Mərhələ 15 — Ana Səhifənin Qara-Sarı Dizaynı və Footer Yenilənməsi (02.12.2026)
+
+**Görülən işlər:**
+- `src/components/home/LandingPage.tsx` — Ana səhifə qara (`#0B0B0C` / `#141417`) və sarı (`yellow-400`) rəng palitrası ilə yenidən dizayn edildi.
+- Hero bölməsində incə riyazi tor (grid) fonu və qısa statistika zolağı (`14 il`, `98 bal`, `DİM & MHM`) əlavə edildi; mövcud düymələrin yeri və funksionallığı qorundu.
+- Səhifənin altında 4 sütunlu geniş **Footer** bölməsi (brend məlumatı, sürətli keçidlər, tədris istiqamətləri, WhatsApp/Instagram/ünvan əlaqə məlumatları) əlavə edildi.
